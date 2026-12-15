@@ -79,12 +79,11 @@ export default function Landing3Page() {
       {/* 1 · Hero: titular, el primer ERP agéntico y las dos puertas de entrada. */}
       <HeroMarco
         fondo={fondos.hero}
-        titulo={<h1 className="lp-h1">Simplifica la operación<br />de tu empresa <span className="lp-degradado">con IA.</span></h1>}
+        titulo={<h1 className="lp-h1">Afable es el backoffice<br />de las <span className="lp-degradado">empresas.</span></h1>}
         lado={(
           <>
             <p className="lp-lead">
-              El primer ERP agéntico. Gestiona y automatiza las tareas administrativas con nuestros agentes de
-              Finanzas, Contabilidad y más, desde un chat.
+              Un ERP simple y agéntico. Automatiza y realiza toda la operación de tu empresa desde un chat.
             </p>
             <div className="lp-acciones">
               <Link to="/register" className="lp-btn lp-btn--grande lp-btn--principal">Probar la plataforma</Link>
@@ -122,7 +121,11 @@ export default function Landing3Page() {
       {/* 4 · Agrega agentes: un especialista en cada área. */}
       <section className="lp-seccion lp-seccion--fog" id="agentes">
         <div className="lp-wrap">
-          <h2 className="lp-h2">Agrega agentes a tu operación.</h2>
+          <h2 className="lp-h2">Libera tiempo del equipo para que se centre en lo que da valor.</h2>
+          <p className="lp-lead">
+            Las empresas emergentes tienen que preocuparse por muchas tareas administrativas que se comen el
+            tiempo, además de vender: miles de burocracia y responsabilidades.
+          </p>
           <p className="lp-lead">
             Un especialista en cada área: Ventas, Compras, Contabilidad y Finanzas. Le pides que gestione las
             cosas por ti.
@@ -280,7 +283,7 @@ export default function Landing3Page() {
         </div>
         <div className="lp-wrap lp2-pie__base">
           <LogoNegro size={22} claro />
-          <span>El primer ERP agéntico.</span>
+          <span>El backoffice de las empresas y emprendimientos.</span>
           <span className="lp2-pie__anio">© 2026 Afable</span>
         </div>
         <div className="lp-wrap lp2-creditos">
