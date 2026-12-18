@@ -79,7 +79,7 @@ export default function Landing3Page() {
       {/* 1 · Hero: titular, el primer ERP agéntico y las dos puertas de entrada. */}
       <HeroMarco
         fondo={fondos.hero}
-        titulo={<h1 className="lp-h1">Afable es el backoffice<br />de las <span className="lp-degradado">empresas.</span></h1>}
+        titulo={<h1 className="lp-h1">Agentes de backoffice<br />para <span className="lp-degradado">empresas.</span></h1>}
         lado={(
           <>
             <p className="lp-lead">
