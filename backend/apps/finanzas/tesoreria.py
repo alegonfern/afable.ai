@@ -4,7 +4,8 @@ Contabilidad dice lo que pasó; esto dice si hay plata y qué decidir con ella. 
 puede tener utilidad y quedarse sin caja: lo que importa acá es lo que entra y sale de verdad.
 
 - Por cobrar / por pagar: documentos sin pagar (las notas de crédito restan). Honorarios por
-  el líquido, que es lo que se le transfiere al emisor.
+  el líquido, que es lo que se le transfiere al emisor. Si la orden de la factura tiene pagos
+  parciales, cuenta solo lo que falta.
 - Disponible hoy: el último saldo de cada cuenta, según su cartola.
 - Puede retirar: disponible - lo comprometido en 30 días - un mes de gasto de reserva. No se
   cuentan los cobros esperados: si se atrasan, el retiro ya se hizo.
@@ -25,15 +26,25 @@ def _pendientes(organization, tipo):
     return DocumentoTributario.objects.filter(organization=organization, libro__in=libros, pagado=False)
 
 
+def _abonos(organization, tipo, hasta=None):
+    from apps.comercial.models import COMPRA, VENTA
+    from apps.comercial.operaciones import abonado_por_factura
+    return abonado_por_factura(organization, VENTA if tipo == 'cobrar' else COMPRA, hasta)
+
+
 def cuentas(organization, tipo):
     """Lo que falta cobrar (tipo='cobrar') o pagar (tipo='pagar'), con antigüedad."""
     hoy = date.today()
     docs = list(_pendientes(organization, tipo).order_by('fecha_vencimiento', 'fecha'))
+    abonos = _abonos(organization, tipo)
     filas, por_contraparte = [], defaultdict(lambda: {'monto': 0, 'documentos': 0, 'vencido': 0, 'dias_max': None})
     total = vencido = 0
     tramos = {'vencido_30': 0, 'vencido': 0, 'semana': 0, 'mes': 0, 'despues': 0}
     for d in docs:
-        monto = monto_a_pagar(d)
+        abonado = abonos.get(d.id, 0)
+        monto = monto_a_pagar(d) - abonado
+        if abonado and monto <= 0:
+            continue                            # ya está cubierta, aunque la orden siga abierta
         vence = d.fecha_vencimiento or d.fecha
         dias = (hoy - vence).days               # > 0: atrasado tantos días
         total += monto
@@ -49,7 +60,7 @@ def cuentas(organization, tipo):
         filas.append({'id': d.id, 'rut': d.rut, 'razon_social': d.razon_social, 'folio': d.folio,
                       'tipo_nombre': c.TIPOS_DTE.get(d.tipo_documento, d.tipo_documento),
                       'emision': d.fecha.isoformat(), 'vence': vence.isoformat(), 'dias': dias,
-                      'monto': monto})
+                      'monto': monto, 'abonado': abonado})
         x = por_contraparte[(d.rut, d.razon_social)]
         x['monto'] += monto
         x['documentos'] += 1
@@ -59,7 +70,8 @@ def cuentas(organization, tipo):
     # Cuánto había al cierre del mes anterior, para comparar.
     fin_previo = hoy.replace(day=1) - timedelta(days=1)
     libros = [c.LIBRO_VENTAS] if tipo == 'cobrar' else [c.LIBRO_COMPRAS, c.LIBRO_HONORARIOS]
-    previo = sum(monto_a_pagar(d) for d in DocumentoTributario.objects.filter(
+    abonos_previos = _abonos(organization, tipo, fin_previo)
+    previo = sum(monto_a_pagar(d) - abonos_previos.get(d.id, 0) for d in DocumentoTributario.objects.filter(
         organization=organization, libro__in=libros, fecha__lte=fin_previo).exclude(
         pagado=True, fecha_pago__lte=fin_previo).exclude(pagado=True, fecha_pago__isnull=True))
     prioridad = sorted((f for f in filas if f['dias'] > 0), key=lambda f: -f['monto'])[:5]
@@ -111,10 +123,12 @@ def caja(organization):
     con_saldo = [s for s in saldos if s['saldo'] is not None]
     disponible = sum(s['saldo'] for s in con_saldo) if con_saldo else None
 
-    por_pagar = sum(monto_a_pagar(d) for d in _pendientes(organization, 'pagar')
-                    if (d.fecha_vencimiento or d.fecha) <= limite)
-    por_cobrar = sum(monto_a_pagar(d) for d in _pendientes(organization, 'cobrar')
-                     if (d.fecha_vencimiento or d.fecha) <= limite)
+    def falta(tipo):
+        abonos = _abonos(organization, tipo)
+        return sum(monto_a_pagar(d) - abonos.get(d.id, 0) for d in _pendientes(organization, tipo)
+                   if (d.fecha_vencimiento or d.fecha) <= limite)
+
+    por_pagar, por_cobrar = falta('pagar'), falta('cobrar')
     f29 = calculos.f29(organization, hoy.year)['meses'] + (
         calculos.f29(organization, hoy.year - 1)['meses'] if hoy.month == 1 else [])
     impuestos = sum(x['estimado'] for x in f29 if not x['pagado'] and date.fromisoformat(x['vence']) <= limite)

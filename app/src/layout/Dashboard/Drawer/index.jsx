@@ -17,7 +17,7 @@ import {
   InputBase,
 } from '@mui/material';
 import {
-  MessageSquare, LayoutDashboard, Settings, Search, ChevronLeft, Plus, ChevronDown,
+  MessageSquare, LayoutDashboard, Settings, Search, Plus, ChevronDown,
   ChevronRight, Zap, Bot, History, Boxes,
   User, Building2, HelpCircle, LogOut, Timer, Layers, Users,
   Plug, FolderOpen, BookOpen, CheckSquare, CreditCard,
@@ -38,7 +38,7 @@ import { tonoModulo } from '../../../theme/tonos';
 
 const openedMixin = (theme) => ({
   width: DRAWER_WIDTH,
-  borderRight: `1px solid ${theme.palette.divider}`,
+  borderRight: 'none',
   transition: theme.transitions.create('width', {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.enteringScreen,
@@ -54,7 +54,7 @@ const closedMixin = (theme) => ({
   }),
   overflowX: 'hidden',
   width: MINI_DRAWER_WIDTH,
-  borderRight: `1px solid ${theme.palette.divider}`,
+  borderRight: 'none',
 });
 
 const DrawerStyled = styled(MuiDrawer, { shouldForwardProp: (p) => p !== 'open' })(
@@ -234,8 +234,6 @@ export default function Drawer({ open, handleDrawerToggle }) {
   const textDisabled = d ? 'rgba(255,255,255,0.52)' : 'rgba(0,0,0,0.50)';
   const textActive   = theme.palette.text.primary;
   const bgHover      = d ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
-  const keyHintBg    = d ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
-  const keyHintColor = d ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.3)';
 
   // Compara tambien el `?tab=`: las pestañas del hub de Espacios son items
   // distintos del menu y apuntan todas a /app/contexto. Sin esto se encendian las
@@ -256,17 +254,21 @@ export default function Drawer({ open, handleDrawerToggle }) {
     return actual ? actual === pedida : pedida === 'espacios';
   };
 
+  // El ítem activo es una pastilla blanca y cada ícono va en su ficha, como en el mapa de la landing (30-12-2026).
   const itemSx = (active) => ({
-    display: 'flex', alignItems: 'center', gap: 1.25,
-    px: 1.5, py: 0.4, mx: 0.75, borderRadius: '5px', mb: 0.25,
+    display: 'flex', alignItems: 'center', gap: 1.1, justifyContent: open ? 'flex-start' : 'center',
+    px: open ? 1.1 : 0, py: 0.6, mx: open ? 1 : 0.5, borderRadius: '12px', mb: 0.4,
     cursor: 'pointer', position: 'relative',
-    bgcolor: active ? (d ? 'color-mix(in srgb, var(--af-acento) 14%, transparent)' : 'color-mix(in srgb, var(--af-acento) 9%, transparent)') : 'transparent',
+    bgcolor: active ? (d ? 'rgba(255,255,255,0.08)' : '#ffffff') : 'transparent',
+    boxShadow: active && !d ? 'var(--af-sombra)' : 'none',
     color: active ? 'var(--af-acento)' : textMuted,
-    // La línea del ítem activo es el único toque de color de la barra.
-    borderLeft: active ? '2px solid var(--af-color)' : '2px solid transparent',
-    '&:hover': { bgcolor: active ? (d ? 'color-mix(in srgb, var(--af-acento) 18%, transparent)' : 'color-mix(in srgb, var(--af-acento) 12%, transparent)') : bgHover, color: active ? 'var(--af-acento)' : textActive },
-    transition: 'all 0.12s',
+    '&:hover': { bgcolor: active ? (d ? 'rgba(255,255,255,0.11)' : '#ffffff') : bgHover, color: active ? 'var(--af-acento)' : textActive },
+    transition: 'background-color .15s, color .15s, box-shadow .15s',
   });
+  const fichaSx = {
+    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, width: 20, height: 24,
+    '& svg': { width: 17, height: 17 },
+  };
 
   const iconColor = (active) => active ? 'var(--af-acento)' : textDisabled;
 
@@ -323,7 +325,7 @@ export default function Drawer({ open, handleDrawerToggle }) {
         // Los Disparadores estaban en el modo Espacios, donde no son un espacio.
         // Automatizar lo que uno quiere OBTENER de Afable es trabajo del dia a dia.
         { path: '/app/automatizaciones', label: 'Disparadores', icon: <Timer size={15} /> },
-        { path: '/app/tablero',          label: 'Tablero',      icon: <LayoutDashboard size={15} /> },
+        { path: '/app/dashboards',       label: 'Dashboards',   icon: <LayoutDashboard size={15} /> },
       ],
     },
     espacios: {
@@ -371,9 +373,9 @@ export default function Drawer({ open, handleDrawerToggle }) {
   // módulo, y sus hilos aparecen aquí en el historial con el nombre del módulo.
   const MOSTRAR_CHAT = true;
 
-  // El buscador de la barra. Sale por lo mismo que el del encabezado: con el menú
-  // desconectado no hay qué buscar todavía. El bloque queda entero abajo.
-  const MOSTRAR_BUSCADOR = false;
+  // El buscador de la barra volvió el 30-12-2026: lleva a cualquier sección de los módulos.
+  const MOSTRAR_BUSCADOR = true;
+  const ATAJO = /mac/i.test(navigator.platform) ? '⌘K' : 'Ctrl K';
 
   // La ficha del usuario, igual en los tres modos.
   const accountMenuItems = [
@@ -400,18 +402,27 @@ export default function Drawer({ open, handleDrawerToggle }) {
         }}
       >
         {open ? <Logo size={22} /> : <Isotipo size={22} />}
-        {/* Colapsar, en la misma fila de la marca (como Kapso). Antes iba en una fila
-            propia junto al conmutador de modos, que se mudó al encabezado. */}
+        {open && MOSTRAR_BUSCADOR && (
+          <Tooltip title={`Buscar (${ATAJO})`} arrow>
+            <Box component="button" aria-label="Buscar"
+              onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent('afable-open-search')); }}
+              sx={{
+                ml: 'auto', border: 'none', background: 'transparent', color: textMuted,
+                cursor: 'pointer', display: 'flex', p: 0.75, borderRadius: '8px', flexShrink: 0,
+                '&:hover': { color: textActive, bgcolor: bgHover }, transition: 'all 0.12s',
+              }}>
+              <Search size={16} />
+            </Box>
+          </Tooltip>
+        )}
+        {/* La cuenta, junto a la lupa (30-12-2026). El menú se pliega con el botón del encabezado. */}
         {open && (
-          <Box component="button" aria-label="Colapsar el panel"
-            onClick={(e) => { e.stopPropagation(); handleDrawerToggle(); }}
-            sx={{
-              ml: 'auto', border: 'none', background: 'transparent', color: textDisabled,
-              cursor: 'pointer', display: 'flex', p: 0.5, borderRadius: '4px', flexShrink: 0,
-              '&:hover': { color: textMuted, bgcolor: bgHover }, transition: 'all 0.12s',
-            }}>
-            <ChevronLeft size={15} />
-          </Box>
+          <Tooltip title="Su cuenta" arrow>
+            <Box component="button" aria-label="Su cuenta" onClick={(e) => { e.stopPropagation(); setUserMenuAnchor(e.currentTarget); }}
+              sx={{ ml: MOSTRAR_BUSCADOR ? 0.5 : 'auto', p: 0, border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', borderRadius: '50%', flexShrink: 0 }}>
+              <Avatar src={currentUser?.avatar_url} sx={{ width: 26, height: 26, fontSize: '0.65rem', bgcolor: 'var(--af-acento)' }}>{userInitials}</Avatar>
+            </Box>
+          </Tooltip>
         )}
       </Box>
 
@@ -429,28 +440,19 @@ export default function Drawer({ open, handleDrawerToggle }) {
         </Tooltip>
       )}
 
-      <Box sx={{ borderBottom: `1px solid ${theme.palette.divider}`, mx: 1.5, mb: 0.5 }} />
+      <Box sx={{ mb: 0.75 }} />
 
-      {/* ── Search ── desconectado, ver la bandera arriba */}
-      {MOSTRAR_BUSCADOR && (
-      <Box sx={{ px: 1.25, py: 0.5, flexShrink: 0 }}>
-        <Box onClick={() => window.dispatchEvent(new CustomEvent('afable-open-search'))} sx={{
-          display: 'flex', alignItems: 'center', gap: open ? 1 : 0,
-          justifyContent: open ? 'flex-start' : 'center',
-          px: open ? 1.25 : 1, py: 0.6, borderRadius: '5px', cursor: 'pointer',
-          color: textMuted, '&:hover': { bgcolor: bgHover, color: textActive }, transition: 'all 0.12s',
-        }}>
-          <Search size={14} style={{ flexShrink: 0 }} />
-          {open && (
-            <>
-              <Typography sx={{ fontSize: '0.875rem', flex: 1, color: 'inherit' }}>Buscar...</Typography>
-              <Typography sx={{ fontSize: '0.65rem', color: keyHintColor, bgcolor: keyHintBg, px: 0.6, py: 0.2, borderRadius: '3px', fontFamily: 'monospace', lineHeight: 1.6, flexShrink: 0 }}>
-                ⌘K
-              </Typography>
-            </>
-          )}
-        </Box>
-      </Box>
+      {/* ── Search ── con el menú abierto es la lupa junto a la marca; plegado, va aquí. */}
+      {MOSTRAR_BUSCADOR && !open && (
+        <Tooltip title={`Buscar (${ATAJO})`} placement="right" arrow>
+          <Box component="button" aria-label="Buscar" onClick={() => window.dispatchEvent(new CustomEvent('afable-open-search'))}
+            sx={{
+              display: 'flex', justifyContent: 'center', mx: 'auto', p: 1, border: 'none', background: 'transparent', borderRadius: '8px', cursor: 'pointer', flexShrink: 0,
+              color: textMuted, '&:hover': { bgcolor: bgHover, color: textActive }, transition: 'all 0.12s',
+            }}>
+            <Search size={16} />
+          </Box>
+        </Tooltip>
       )}
 
       {/* ── Main content (scrollable) ── */}
@@ -462,7 +464,7 @@ export default function Drawer({ open, handleDrawerToggle }) {
           <Box sx={{ mb: 0.5 }}>
             <Tooltip title={!open ? 'Chat' : ''} placement="right" arrow>
               <Box sx={itemSx(isActive('/app/chat'))} onClick={() => navigate('/app/chat')}>
-                <MessageSquare size={15} color={iconColor(isActive('/app/chat'))} style={{ flexShrink: 0 }} />
+                <Box sx={fichaSx}><MessageSquare size={15} /></Box>
                 {open && (
                   <>
                     <Typography sx={{ fontSize: '0.9rem', fontWeight: isActive('/app/chat') ? 500 : 400, color: 'inherit', flex: 1 }}>
@@ -734,9 +736,7 @@ export default function Drawer({ open, handleDrawerToggle }) {
             <Box key={m.slug}>
               <Tooltip title={!open ? m.label : ''} placement="right" arrow>
                 <Box sx={itemSx(activo)} onClick={() => (activo && conSubmenu ? alternarModulo(m.slug) : navigate(rutaDe(m.slug, vistaGuardada())))}>
-                  <Box sx={{ color: iconColor(activo), flexShrink: 0, display: 'flex' }}>
-                    {ICONOS[m.slug]}
-                  </Box>
+                  <Box sx={fichaSx}>{ICONOS[m.slug]}</Box>
                   {open && (
                     <Typography sx={{ fontSize: '0.9rem', fontWeight: activo ? 500 : 400, color: 'inherit', flex: 1 }}>
                       {m.label}
@@ -754,17 +754,16 @@ export default function Drawer({ open, handleDrawerToggle }) {
               </Tooltip>
               {conSubmenu && (
                 <Collapse in={desplegado}>
-                <Box sx={{ pl: 3.5, pr: 0.75, mt: 0.25, mb: 0.5 }}>
+                <Box sx={{ pl: 4.7, pr: 1, mt: 0.25, mb: 1 }}>
                   {secciones.map((sec) => {
                     const actual = activo && moduloAbierto.vista === 'modulo' && moduloAbierto.seccion === sec.slug;
                     return (
                       <Box key={sec.slug} onClick={() => navigate(`/app/${m.slug}/${sec.slug}`)}
                         sx={{
-                          px: 1, py: 0.4, borderRadius: '4px', cursor: 'pointer',
-                          fontSize: '0.84rem', lineHeight: 1.45,
-                          color: actual ? textActive : textDisabled,
-                          fontWeight: actual ? 500 : 400,
-                          borderLeft: actual ? '2px solid var(--af-color)' : '2px solid transparent',
+                          px: 1, py: 0.5, borderRadius: '8px', cursor: 'pointer',
+                          fontSize: '0.86rem', lineHeight: 1.45,
+                          color: actual ? textActive : textMuted,
+                          fontWeight: actual ? 600 : 400,
                           '&:hover': { bgcolor: bgHover, color: textActive },
                           transition: 'all 0.1s',
                         }}>
@@ -779,32 +778,28 @@ export default function Drawer({ open, handleDrawerToggle }) {
           );
         })}
 
+        {/* Dashboards (19-11-2026): los que se crean desde el chat, con indicadores que se
+            actualizan cada hora. */}
+        <Tooltip title={!open ? 'Dashboards' : ''} placement="right" arrow>
+          <Box sx={itemSx(isActive('/app/dashboards'))} onClick={() => navigate('/app/dashboards')}>
+            <Box sx={fichaSx}><LayoutDashboard size={15} /></Box>
+            {open && (
+              <Typography sx={{ fontSize: '0.9rem', fontWeight: isActive('/app/dashboards') ? 500 : 400, color: 'inherit', flex: 1 }}>
+                Dashboards
+              </Typography>
+            )}
+          </Box>
+        </Tooltip>
+
       </Box>
 
-      {/* ── Bottom: user ── */}
-      <Box sx={{ borderTop: `1px solid ${theme.palette.divider}`, mx: 1.5, mt: 0.5 }} />
-      <Box
-        onClick={(e) => setUserMenuAnchor(e.currentTarget)}
-        sx={{
-          display: 'flex', alignItems: 'center',
-          gap: open ? 1 : 0, justifyContent: open ? 'space-between' : 'center',
-          px: open ? 1.5 : 1, py: 1, flexShrink: 0, cursor: 'pointer',
-          borderRadius: '6px', mx: 0.75, mb: 0.5,
-          '&:hover': { bgcolor: bgHover },
-          transition: 'background 0.12s',
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-          <Avatar src={currentUser?.avatar_url} sx={{ width: 24, height: 24, fontSize: '0.65rem', bgcolor: 'var(--af-acento)', flexShrink: 0 }}>
-            {userInitials}
-          </Avatar>
-          {open && (
-            <Typography sx={{ fontSize: '0.75rem', color: textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 100 }}>
-              {currentUser?.email || ''}
-            </Typography>
-          )}
+      {/* ── Bottom: user ── solo con el menú plegado; abierto, la cuenta va arriba. */}
+      {!open && (
+        <Box component="button" aria-label="Su cuenta" onClick={(e) => setUserMenuAnchor(e.currentTarget)}
+          sx={{ display: 'flex', mx: 'auto', my: 1.25, p: 0, border: 'none', background: 'transparent', cursor: 'pointer', borderRadius: '50%', flexShrink: 0 }}>
+          <Avatar src={currentUser?.avatar_url} sx={{ width: 26, height: 26, fontSize: '0.65rem', bgcolor: 'var(--af-acento)' }}>{userInitials}</Avatar>
         </Box>
-      </Box>
+      )}
 
       {/* Compartir una conversación = moverla a una Sesión: deja el historial privado
           y pasa a verla el equipo de esa Sesión. */}
@@ -822,8 +817,8 @@ export default function Drawer({ open, handleDrawerToggle }) {
         anchorEl={userMenuAnchor}
         open={Boolean(userMenuAnchor)}
         onClose={() => setUserMenuAnchor(null)}
-        transformOrigin={{ horizontal: 'left', vertical: 'bottom' }}
-        anchorOrigin={{ horizontal: 'left', vertical: 'top' }}
+        transformOrigin={{ horizontal: 'left', vertical: open ? 'top' : 'bottom' }}
+        anchorOrigin={{ horizontal: 'left', vertical: open ? 'bottom' : 'top' }}
         PaperProps={{
           sx: {
             minWidth: 200,
@@ -868,7 +863,7 @@ export default function Drawer({ open, handleDrawerToggle }) {
         open={open}
         onClose={handleDrawerToggle}
         ModalProps={{ keepMounted: true }}
-        sx={{ '& .MuiDrawer-paper': { width: DRAWER_WIDTH, bgcolor: 'background.paper', borderRight: `1px solid ${theme.palette.divider}` } }}
+        sx={{ '& .MuiDrawer-paper': { width: DRAWER_WIDTH, bgcolor: d ? 'background.paper' : '#f3f4f6', borderRight: `1px solid ${theme.palette.divider}` } }}
       >
         {drawer}
       </MuiDrawer>

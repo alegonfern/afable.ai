@@ -21,10 +21,10 @@ export const ALTO = 700;
 
 const HECHOS = [
   { icono: Landmark, tipo: 'cartola', titulo: 'Cruzó la cartola de Banco de Chile', detalle: '41 movimientos conciliados', hora: '12:31', nuevo: true },
-  { icono: Wallet, tipo: 'pago', titulo: 'Registró un cobro de OV-0142', detalle: 'Comercial Andes · $148.750', hora: '11:48' },
-  { icono: Wallet, tipo: 'pago', titulo: 'Registró un pago de OC-0087', detalle: 'Distribuidora Sur · $412.000', hora: '10:20' },
+  { icono: Wallet, tipo: 'pago', titulo: 'Registró un cobro de OV-0142', detalle: 'Kuro Diseño · $148.750', hora: '11:48' },
+  { icono: Wallet, tipo: 'pago', titulo: 'Registró un pago de OC-0087', detalle: 'Tolka Logística · $412.000', hora: '10:20' },
   { icono: Zap, tipo: 'automatizacion', titulo: 'Avisarme los cobros vencidos', detalle: '3 facturas vencidas por $1.920.000', hora: '08:00' },
-  { icono: ShoppingCart, tipo: 'orden', titulo: 'Confirmó OV-0141', detalle: 'Ferretería Los Robles · $63.070', hora: '07:55' },
+  { icono: ShoppingCart, tipo: 'orden', titulo: 'Confirmó OV-0141', detalle: 'Brava Alimentos · $63.070', hora: '07:55' },
 ];
 
 const AUTOMATIZACIONES = [

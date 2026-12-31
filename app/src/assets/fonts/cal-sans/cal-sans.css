@@ -1,0 +1,7 @@
+/* Cal Sans (licencia OFL, ver OFL.txt): la usan la landing y la app. */
+@font-face {
+  font-family: 'Cal Sans VF';
+  src: url('./CalSansVF.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}

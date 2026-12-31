@@ -25,7 +25,7 @@ export function Pagina({ titulo, descripcion, accion, ancho = ANCHO_PAGINA, chil
     <Box sx={{ maxWidth: ancho, width: '100%', mx: 'auto' }}>
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 3.5, flexDirection: { xs: 'column', sm: 'row' } }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography component="h1" sx={{ fontFamily: "'Sora', 'Inter', sans-serif", fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.015em' }}>
+          <Typography component="h1" sx={{ fontFamily: "var(--af-titulos)", fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.015em' }}>
             {titulo}
           </Typography>
           {descripcion && (

@@ -62,6 +62,7 @@ export const SECCIONES = {
     { slug: 'caja', label: 'Caja' },
     { slug: 'por-cobrar', label: 'Por cobrar' },
     { slug: 'por-pagar', label: 'Por pagar' },
+    { slug: 'calendario', label: 'Calendario' },
     { slug: 'cuenta-dueno', label: 'Su cuenta con la empresa' },
   ],
 };

@@ -1,17 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Autocomplete, Box, Button, Chip, CircularProgress, MenuItem, Select, Switch, TextField, Tooltip, Typography,
+  Autocomplete, Box, Button, Chip, CircularProgress, Collapse, MenuItem, Select, Switch, TextField, Tooltip, Typography,
 } from '@mui/material';
-import { Bell, CalendarClock, Mail, MessageCircle, Play, Users, Zap } from 'lucide-react';
+import { Bell, CalendarClock, ChevronRight, Mail, MessageCircle, Play, Users } from 'lucide-react';
 import { toast } from 'react-toastify';
 import PageHeader from '../../components/PageHeader';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { api } from '../../services/api';
 import { MODULOS } from '../../layout/Dashboard/modulos';
-import { Entra, MotionBox } from '../../components/Animado';
 import { conPasos } from '../../components/ProgresoFlotante';
-import { TONOS } from '../../theme/tonos';
 
 /*
  * La vista Automatización de cada módulo (18-10-2026): lo que Afable hace solo. Es un
@@ -20,7 +18,7 @@ import { TONOS } from '../../theme/tonos';
  * editores) y avisa por la campana, el correo y WhatsApp.
  */
 
-const SORA = "'Sora', sans-serif";
+const SORA = "var(--af-titulos)";
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const HORAS = Array.from({ length: 24 }, (_, h) => h);
 const DIAS_MES = Array.from({ length: 28 }, (_, d) => d + 1);
@@ -33,7 +31,7 @@ function Fila({ icono: Icono, titulo, children }) {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, width: 120, color: 'text.secondary', fontSize: '0.8rem' }}>
         <Icono size={14} /> {titulo}
       </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', flex: 1, minWidth: 0 }}>{children}</Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', flex: '1 1 240px', minWidth: 0 }}>{children}</Box>
     </Box>
   );
 }
@@ -67,7 +65,9 @@ function Programacion({ a, editable, cambiar }) {
   );
 }
 
-function Tarjeta({ a, slug, esEditor, miembros, onCambio }) {
+/* Una fila de la lista: el nombre, cuándo corre y su interruptor. Lo demás se abre al hacer clic. */
+function Automatizacion({ a, slug, esEditor, miembros, onCambio }) {
+  const [abierta, setAbierta] = useState(false);
   const [prueba, setPrueba] = useState(null);
   const [probando, setProbando] = useState(false);
   const cambiar = async (datos) => {
@@ -90,31 +90,28 @@ function Tarjeta({ a, slug, esEditor, miembros, onCambio }) {
   const reciben = seguidores.length ? seguidores : miembros.filter((m) => m.role === 'admin' || m.role === 'editor');
   const sinWhatsapp = a.por_whatsapp ? reciben.filter((m) => !m.tiene_whatsapp) : [];
 
+  const alternar = () => setAbierta((x) => !x);
   return (
-    // Al activarla, la tarjeta se ilumina un instante con el color de Afable.
-    <MotionBox
-      initial={false}
-      animate={{ boxShadow: a.activa ? ['0 0 0 0 rgba(11,11,15,0.25)', '0 0 0 8px rgba(11,11,15,0)'] : '0 0 0 0 rgba(11,11,15,0)' }}
-      transition={{ duration: 0.7, ease: 'easeOut' }}
-      sx={{ border: '1px solid', borderColor: a.activa ? 'var(--af-color)' : 'divider', borderRadius: '14px', p: 2.5, bgcolor: 'background.paper', transition: 'border-color .2s' }}>
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
-        <Box sx={{ display: 'flex', p: 1, borderRadius: '10px', bgcolor: a.activa ? TONOS.pizarra.suave : 'action.hover', color: a.activa ? TONOS.pizarra.color : 'text.secondary' }}>
-          <Zap size={18} />
+    <Box component="li" sx={{ borderTop: '1px solid', borderColor: 'divider', '&:first-of-type': { borderTop: 0 } }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, px: 2.5, py: 1.75 }}>
+        <Box component="button" type="button" onClick={alternar} aria-expanded={abierta} sx={{
+          display: 'flex', alignItems: 'center', gap: 1.25, flex: 1, minWidth: 0, p: 0, border: 0, bgcolor: 'transparent', color: 'inherit',
+          font: 'inherit', textAlign: 'left', cursor: 'pointer', borderRadius: '8px', '&:focus-visible': { outline: '2px solid var(--af-acento)', outlineOffset: 4 },
+        }}>
+          <ChevronRight size={16} style={{ flexShrink: 0, opacity: 0.5, transition: 'transform .18s', transform: abierta ? 'rotate(90deg)' : 'none' }} />
+          <Box sx={{ minWidth: 0 }}>
+            <Typography component="span" sx={{ display: 'block', fontWeight: 600, fontSize: '0.95rem' }}>{a.nombre}</Typography>
+            <Typography component="span" sx={{ display: 'block', fontSize: '0.82rem', color: 'text.secondary' }}>{a.cuando}</Typography>
+          </Box>
         </Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography sx={{ fontWeight: 600, fontSize: '1rem' }}>{a.nombre}</Typography>
-          <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', mt: 0.25, lineHeight: 1.55 }}>{a.descripcion}</Typography>
-          {!a.activa && <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', mt: 1 }}>{a.cuando}</Typography>}
-        </Box>
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1 }}>
-          <Switch checked={a.activa} disabled={!esEditor} onChange={(e) => cambiar({ activa: e.target.checked })}
-            inputProps={{ 'aria-label': `Activar ${a.nombre}` }} />
-          <Button size="small" startIcon={probando ? <CircularProgress size={12} /> : <Play size={13} />} onClick={probar} disabled={probando}>Probar ahora</Button>
-        </Box>
+        <Switch checked={a.activa} disabled={!esEditor} onChange={(e) => cambiar({ activa: e.target.checked })}
+          inputProps={{ 'aria-label': `Activar ${a.nombre}` }} />
       </Box>
 
+      <Collapse in={abierta} unmountOnExit><Box sx={{ px: 2.5, pb: 2.25 }}>
+      <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', lineHeight: 1.55 }}>{a.descripcion}</Typography>
       {a.activa && (
-        <Box sx={{ mt: 1.5, pt: 1, borderTop: '1px solid', borderColor: 'divider' }}>
+        <Box sx={{ mt: 1 }}>
           <Fila icono={CalendarClock} titulo="Programación">
             <Programacion a={a} editable={editable} cambiar={cambiar} />
             {a.proxima_ejecucion && (
@@ -133,7 +130,7 @@ function Tarjeta({ a, slug, esEditor, miembros, onCambio }) {
                   <TextField {...params} placeholder={seguidores.length ? '' : 'Administradores y editores'}
                     sx={{ '& .MuiInputBase-root': { fontSize: '0.82rem', py: '2px !important' } }} />
                 )}
-                sx={{ flex: 1, minWidth: 220, maxWidth: 520 }} />
+                sx={{ flex: 1, minWidth: 0, maxWidth: 520 }} />
             ) : (
               <Typography sx={{ fontSize: '0.82rem' }}>
                 {seguidores.length ? seguidores.map((m) => m.full_name || m.email).join(', ') : 'Administradores y editores'}
@@ -171,6 +168,8 @@ function Tarjeta({ a, slug, esEditor, miembros, onCambio }) {
           Última revisión: {fecha(a.ultima_ejecucion)} · {a.ultimo_resultado || '—'}
         </Typography>
       )}
+      <Button size="small" variant="outlined" sx={{ mt: 1.5 }} startIcon={probando ? <CircularProgress size={12} /> : <Play size={13} />}
+        onClick={probar} disabled={probando}>Probar ahora</Button>
       {prueba && (
         <Box sx={{ mt: 1.5, p: 1.5, borderRadius: '10px', bgcolor: 'action.hover' }}>
           <Typography sx={{ fontSize: '0.76rem', fontWeight: 600, color: 'text.secondary', mb: 0.25 }}>ASÍ AVISARÍA HOY (no se envió)</Typography>
@@ -179,7 +178,8 @@ function Tarjeta({ a, slug, esEditor, miembros, onCambio }) {
             : <Typography sx={{ fontSize: '0.86rem' }}>{prueba.detalle}</Typography>}
         </Box>
       )}
-    </MotionBox>
+      </Box></Collapse>
+    </Box>
   );
 }
 
@@ -195,18 +195,15 @@ export default function AutomatizacionesPage({ modulo, embebida = false }) {
     api.finanzas.automatizaciones(slug, modulo).then(({ data }) => setLista(data));
     api.getMembers(slug).then(({ data }) => setMiembros((data.results || data).map((m) => ({ ...m.user, role: m.role })))).catch(() => {});
   }, [slug, modulo]);
-  if (embebida) {
-    return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-        {!slug ? null : !lista ? <CircularProgress size={18} /> : lista.map((a, i) => (
-          <Entra key={a.clave} retraso={0.04 * i}>
-            <Tarjeta a={a} slug={slug} esEditor={esEditor} miembros={miembros}
-              onCambio={(nuevo) => setLista((l) => l.map((x) => (x.clave === nuevo.clave ? nuevo : x)))} />
-          </Entra>
-        ))}
-      </Box>
-    );
-  }
+  const filas = lista && (
+    <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0, borderRadius: '16px', bgcolor: 'background.paper', boxShadow: 'var(--af-sombra)', overflow: 'hidden' }}>
+      {lista.map((a) => (
+        <Automatizacion key={a.clave} a={a} slug={slug} esEditor={esEditor} miembros={miembros}
+          onCambio={(nuevo) => setLista((l) => l.map((x) => (x.clave === nuevo.clave ? nuevo : x)))} />
+      ))}
+    </Box>
+  );
+  if (embebida) return slug ? filas || <CircularProgress size={18} /> : null;
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0, width: '100%' }}>
       <PageHeader title="Automatizaciones" crumbs={[{ label: nombre, to: `/app/${modulo}` }]} back="/app" backLabel="Inicio" />
@@ -216,12 +213,7 @@ export default function AutomatizacionesPage({ modulo, embebida = false }) {
           Active las que le sirvan, elija cada cuánto corren y a quién avisan. Afable avisa solo cuando hay algo que decir.
         </Typography>
         {!slug ? <Typography sx={{ color: 'text.secondary' }}>Primero tiene que crear su empresa en Afable.</Typography>
-          : !lista ? <CircularProgress size={20} /> : lista.map((a, i) => (
-            <Entra key={a.clave} retraso={0.04 * i}>
-              <Tarjeta a={a} slug={slug} esEditor={esEditor} miembros={miembros}
-                onCambio={(nuevo) => setLista((l) => l.map((x) => (x.clave === nuevo.clave ? nuevo : x)))} />
-            </Entra>
-          ))}
+          : filas || <CircularProgress size={20} />}
         <Button size="small" sx={{ alignSelf: 'flex-start', mt: 1 }} onClick={() => navigate('/app/chat')}>
           ¿Necesita otra? Pídasela al chat
         </Button>

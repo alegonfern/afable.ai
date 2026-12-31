@@ -100,8 +100,8 @@ export default function PageHeader({ title, back, backLabel = 'Inicio', actions,
         ))}
         <Typography
           sx={{
-            fontSize: '0.9375rem',
-            fontWeight: 600,
+            fontSize: '1.2rem',
+            fontFamily: 'var(--af-titulos)', fontWeight: 700,
             color: theme.palette.text.primary,
             letterSpacing: '-0.01em',
             overflow: 'hidden',

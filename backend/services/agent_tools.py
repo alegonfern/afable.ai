@@ -481,6 +481,9 @@ def _tools_spec(org, allowed_ids=None, sesion=None):
         # La guía para bajar los libros del SII (25-10-2026): justo la necesita quien todavía
         # no cargó nada, así que va siempre.
         todas.append(GUIA_LIBROS_SII)
+        # Dashboards (19-11-2026): crear desde el chat hojas con indicadores que se actualizan solos.
+        from apps.tableros import herramienta as tableros
+        todas.append(tableros.ESPECIFICACION)
     if not sesion:
         todas = [t for t in todas if t['name'] not in SOLO_EN_SESION]
     if conns:
@@ -671,7 +674,7 @@ def execute_tool(name: str, args: dict, org, provenance: list, allowed_ids=None,
             })
 
     # Lo que hizo o consultó en el ERP, como tarjeta para el chat (ver tarjetas_chat).
-    if name in ('compras_ventas', 'consultar_finanzas', 'conciliar_banco', 'guia_libros_sii') and artifacts is not None:
+    if name in ('compras_ventas', 'consultar_finanzas', 'conciliar_banco', 'guia_libros_sii', 'dashboards')             and artifacts is not None:
         from services import tarjetas_chat
         tarjeta = tarjetas_chat.de(name, args, resultado, org)
         if tarjeta:
@@ -730,6 +733,15 @@ def _ejecutar(name: str, args: dict, org, provenance: list, allowed_ids=None, ar
             resultado = comercial.ejecutar(org, args or {}, usuario)
             provenance.append({
                 "system": 'Compras y Ventas', "category": "comercial",
+                "tables": [(args or {}).get('accion')], "rows": None, "at": now,
+            })
+            return resultado
+
+        if name == 'dashboards':
+            from apps.tableros import herramienta as tableros
+            resultado = tableros.ejecutar(org, args or {}, usuario)
+            provenance.append({
+                "system": 'Dashboards', "category": "dashboards",
                 "tables": [(args or {}).get('accion')], "rows": None, "at": now,
             })
             return resultado

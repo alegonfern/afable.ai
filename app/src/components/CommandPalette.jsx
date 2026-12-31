@@ -3,10 +3,11 @@ import { Box, Typography, InputBase, useTheme } from '@mui/material';
 import {
   MessageSquare, Bot, LayoutDashboard, Plug, Plus, Search,
   Settings, HelpCircle, Building2, User, Users,
-  FolderOpen, CheckSquare, Timer, BookOpen, CreditCard, Layers,
+  FolderOpen, CheckSquare, Timer, BookOpen, CreditCard, Layers, Package, Receipt, ShoppingCart, Wallet,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
+import { MODULOS, seccionesDe } from '../layout/Dashboard/modulos';
 
 // ⭐ La paleta es la RED DE SEGURIDAD del menu. Cuando la barra bajo de trece
 // destinos a cuatro, lo que salio de ella no dejo de existir: sigue acá, y por eso
@@ -20,7 +21,7 @@ const COMANDOS_DESCONECTADOS = [
   { group: 'Navegación', icon: CheckSquare,    label: 'Tareas',                            action: '/app/tareas' },
   { group: 'Navegación', icon: Timer,          label: 'Disparadores',                      action: '/app/automatizaciones' },
   { group: 'Navegación', icon: Layers,         label: 'Espacios',                          action: '/app/contexto?tab=espacios' },
-  { group: 'Navegación', icon: LayoutDashboard, label: 'Tablero',         shortcut: 'G T', action: '/app/tablero' },
+  { group: 'Navegación', icon: LayoutDashboard, label: 'Dashboards',      shortcut: 'G T', action: '/app/dashboards' },
   { group: 'Navegación', icon: BookOpen,       label: 'Contexto de la empresa',            action: '/app/contexto?tab=mi-contexto' },
   { group: 'Navegación', icon: Building2,      label: 'Su empresa',                        action: '/app/admin/workspace' },
   { group: 'Navegación', icon: CreditCard,     label: 'Facturación',                       action: '/app/admin/facturacion' },
@@ -34,11 +35,21 @@ const COMANDOS_DESCONECTADOS = [
 // ⛔ DESCONECTADO el 2026-09-01: la paleta sería la puerta trasera a todo lo que se
 // sacó del menú. Queda solo lo que sigue vivo — el chat y la cuenta. Reconectar una
 // pantalla es mover su línea de `COMANDOS_DESCONECTADOS` a esta lista.
+//
+// 30-12-2026: el buscador vuelve al menú y suma las secciones de los módulos, que ya están ahí.
+const ICONO_MODULO = { ventas: Receipt, compras: ShoppingCart, inventario: Package, contabilidad: BookOpen, finanzas: Wallet };
+const SECCIONES_VIVAS = MODULOS.flatMap((m) => seccionesDe(m.slug).map((s) => (
+  { group: m.label, icon: ICONO_MODULO[m.slug], label: s.label, clave: `${m.slug}-${s.slug}`, action: `/app/${m.slug}/${s.slug}` }
+)));
+const sinTildes = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
 const COMMANDS = [
   { group: 'Navegación', icon: MessageSquare,  label: 'Chat',              shortcut: 'G C', action: '/app' },
+  { group: 'Navegación', icon: LayoutDashboard, label: 'Dashboards',                        action: '/app/dashboards' },
   { group: 'Navegación', icon: User,           label: 'Mi Perfil',                          action: '/app/perfil' },
   { group: 'Navegación', icon: HelpCircle,     label: 'Ayuda',                              action: '/app/ayuda' },
   { group: 'Acciones',   icon: Plus,           label: 'Nueva conversación',                 action: 'new-chat' },
+  ...SECCIONES_VIVAS,
 ];
 
 export default function CommandPalette({ open, onClose }) {
@@ -85,7 +96,7 @@ export default function CommandPalette({ open, onClose }) {
   }, [query]);
 
   const comandos = COMMANDS.filter(c =>
-    c.label.toLowerCase().includes(query.toLowerCase())
+    sinTildes(`${c.group} ${c.label}`).includes(sinTildes(query.trim()))
   );
 
   // Los hilos entran con la MISMA forma que un comando, y asi el teclado, los grupos y
@@ -112,8 +123,8 @@ export default function CommandPalette({ open, onClose }) {
       navigate('/app/chat', { state: { conversationId: Number(cmd.action.slice(5)) } });
     } else if (cmd.action.startsWith('/')) {
       navigate(cmd.action);
-    } else {
-      window.dispatchEvent(new CustomEvent('afable-cmd', { detail: cmd.action }));
+    } else if (cmd.action === 'new-chat') {
+      navigate('/app/chat', { state: { nueva: true } });
     }
   }, [navigate, onClose]);
 
@@ -156,7 +167,7 @@ export default function CommandPalette({ open, onClose }) {
           <InputBase
             inputRef={inputRef}
             fullWidth
-            placeholder="Buscar comando o conversación..."
+            placeholder="Buscar una sección o una conversación"
             value={query}
             onChange={e => { setQuery(e.target.value); setSelected(0); }}
             onKeyDown={handleKeyDown}
@@ -192,6 +203,7 @@ export default function CommandPalette({ open, onClose }) {
                     <Box
                       key={cmd.clave || cmd.label}
                       onClick={() => execute(cmd)}
+                      ref={isSelected ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
                       onMouseEnter={() => setSelected(globalIdx)}
                       sx={{
                         mx: 1, px: 2, py: 0.875, borderRadius: '6px',

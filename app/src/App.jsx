@@ -17,6 +17,9 @@ import GoogleAuthCallback from './pages/GoogleAuthCallback';
 import LandingPage from './pages/LandingPage';
 import Landing2Page from './pages/landing2/Landing2Page';
 import Landing3Page from './pages/landing2/Landing3Page';
+import Landing4Page from './pages/landing2/Landing4Page';
+import Landing5Page from './pages/landing2/Landing5Page';
+import Landing6Page from './pages/landing6/Landing6Page';
 import InvitationAcceptPage from './pages/InvitationAcceptPage';
 import PrivacidadPage from './pages/legal/PrivacidadPage';
 import TerminosPage from './pages/legal/TerminosPage';
@@ -27,7 +30,7 @@ import ChatPage from './pages/ChatPage';
 import ModelPage from './pages/ModelPage';
 import IntegrationsPage from './pages/IntegrationsPage';
 import BancoDePruebasPage from './pages/BancoDePruebasPage';
-import TablondePage from './pages/TablondePage';
+import DashboardsPage from './pages/dashboards/DashboardsPage';
 import MiContextoPage from './pages/MiContextoPage';
 import ContextoPage from './pages/ContextoPage';
 import ContextoHubPage from './pages/ContextoHubPage';
@@ -82,8 +85,17 @@ export default function App() {
           {/* 11-11-2026: la landing simplificada (el primer ERP agéntico; plataforma, API, agentes propios y
               MCP) pasa a ser la principal. La landing 2 queda en /landing-anterior y la primera en
               /landing-backup. /landing2 y /landing-nueva llevan a la principal. */}
-          <Route path="/" element={<Landing3Page />} />
-          <Route path="/landing-anterior" element={<Landing2Page />} />
+          {/* 19-11-2026: "Agentes administrativos para tu operación" pasa a ser la principal. La del
+              11-11 (el primer ERP agéntico) queda en /landing-anterior y la landing 2 en /landing-2.
+              /landing-prueba, donde se armó, lleva a la principal. */}
+          {/* 31-12-2026: la del lenguaje visual de Cal.com pasa a ser la principal. La del 19-11 queda en
+              /landing-anterior y la del 11-11 en /landing-3. /landing-6, donde se armó, lleva a la principal. */}
+          <Route path="/" element={<Landing6Page />} />
+          <Route path="/landing-prueba" element={<Landing5Page />} />
+          <Route path="/landing-6" element={<Navigate to="/" replace />} />
+          <Route path="/landing-anterior" element={<Landing4Page />} />
+          <Route path="/landing-3" element={<Landing3Page />} />
+          <Route path="/landing-2" element={<Landing2Page />} />
           <Route path="/landing-backup" element={<LandingPage />} />
           <Route path="/landing-nueva" element={<Navigate to="/" replace />} />
           <Route path="/landing2" element={<Navigate to="/" replace />} />
@@ -139,7 +151,10 @@ export default function App() {
             {/* Los agentes antiguos (galería, constructor, fichas) se quitaron el 25-10-2026: ahora hay
                 un agente detrás de cada módulo (vista "Agente"). Sus direcciones llevan al chat. */}
             <Route path="agentes/*"          element={<Navigate to="/app/chat" replace />} />
-            <Route path="tablero"            element={<TablondePage />} />
+            {/* Dashboards (19-11-2026) reemplaza al Tablero antiguo, que guardaba todo en el navegador. */}
+            <Route path="dashboards"         element={<DashboardsPage />} />
+            <Route path="dashboards/:id"     element={<DashboardsPage />} />
+            <Route path="tablero"            element={<Navigate to="/app/dashboards" replace />} />
             {/* Banco de pruebas: interna. El servidor decide quién entra
                 (`CUENTAS_DE_PRUEBA`); acá la ruta existe para todos y quien no
                 corresponde recibe el 403 explicado, no una página en blanco. */}

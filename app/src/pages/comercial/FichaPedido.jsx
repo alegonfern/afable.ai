@@ -13,6 +13,7 @@ import { api } from '../../services/api';
 import { usePantalla } from '../../layout/Dashboard/PanelLateral';
 import { BuscadorContacto, ChipEtapa, NUM, SORA, Tarjeta, aNumero, cant, clp, descargar, dinero, fecha } from './comun';
 import { conPasos } from '../../components/ProgresoFlotante';
+import Historial from './Historial';
 
 /*
  * La ficha de una cotización u orden (22-10-2026), al estilo Odoo: arriba la barra de etapas y
@@ -818,6 +819,13 @@ export default function FichaPedido({ slug, id, modulo, seccion, esEditor }) {
           </Tarjeta>
         </Box>
       ) : null}
+
+      {p.historial?.length > 0 && (
+        <Tarjeta sx={{ p: 2.5 }}>
+          <Typography sx={{ fontWeight: 600, mb: 1.5 }}>Historial</Typography>
+          <Historial hechos={p.historial} />
+        </Tarjeta>
+      )}
 
       {guia && <DialogoGuia p={p} entrega={guia} slug={slug} onCerrar={() => setGuia(null)} onHecho={(d) => { aplicar(d); setGuia(null); }} />}
       {dialogo === 'entrega' && <DialogoEntrega p={p} slug={slug} bodegas={bodegas} onCerrar={() => setDialogo(null)} onHecho={(d) => { aplicar(d); setDialogo(null); }} />}

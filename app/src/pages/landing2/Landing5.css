@@ -1,0 +1,21 @@
+/* Landing de prueba (27-11-2026): solo lo que agrega sobre Landing4.css. */
+
+/* El problema: la ilustración de papeles sueltos que pasan a una ventana ordenada. */
+.lp5 .lp5-ilus {
+  height: 340px; overflow: hidden;
+  border: 1px solid var(--borde); border-radius: 20px; background: #fff;
+}
+.lp5 .lp5-ilus svg { display: block; width: 100%; height: 100%; }
+
+/* El compañero de trabajo: la pintura con "Lo que hizo hoy" delante. */
+.lp5 .lp5-marco {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 380px; padding: 32px; border-radius: 20px;
+}
+
+@media (max-width: 767px) {
+  .lp5 .lp5-ilus { height: 260px; }
+  .lp5 .lp5-marco { min-height: 300px; padding: 18px; }
+  /* En el teléfono, el texto del compañero va antes que la imagen. */
+  .lp5 #companero .lp-dos > :first-child { order: 2; }
+}

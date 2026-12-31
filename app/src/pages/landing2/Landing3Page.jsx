@@ -198,7 +198,7 @@ export default function Landing3Page() {
               Pídelo como se lo dirías a alguien, o pide facturar un pedido de venta. Afable emite la factura
               electrónica y la deja registrada en Ventas.
             </p>
-            <p className="lp-nota">Empresa de ejemplo.</p>
+            <p className="lp-nota">Lumbre.</p>
           </div>
           <EscenaFacturar />
         </div>

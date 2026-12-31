@@ -62,13 +62,13 @@ export default function Reportes({ slug, tipo }) {
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: venta ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)' }, gap: 2 }}>
               <Tarjeta sx={{ p: 2 }}>
                 <Etiqueta>{venta ? 'Vendido' : 'Comprado'} sin IVA</Etiqueta>
-                <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.5rem', ...NUM }}>{clp(datos.total.monto)}</Typography>
+                <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2rem', lineHeight: 1.2, ...NUM }}>{clp(datos.total.monto)}</Typography>
                 <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{datos.total.pedidos} órdenes confirmadas.</Typography>
               </Tarjeta>
               {venta && (
                 <Tarjeta sx={{ p: 2 }}>
                   <Etiqueta>Margen</Etiqueta>
-                  <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.5rem', color: 'var(--af-color)', fontStyle: 'italic', ...NUM }}>
+                  <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2rem', lineHeight: 1.2, color: 'var(--af-color)', fontStyle: 'italic', ...NUM }}>
                     {datos.total.margen == null ? '—' : clp(datos.total.margen)}
                   </Typography>
                   <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{pct(datos.total.margen_pct)} de lo vendido con costo conocido.</Typography>
@@ -76,7 +76,7 @@ export default function Reportes({ slug, tipo }) {
               )}
               <Tarjeta sx={{ p: 2 }}>
                 <Etiqueta>{por === 'mes' ? 'Meses' : por === 'producto' ? 'Productos' : `${quien === 'cliente' ? 'Clientes' : 'Proveedores'}`}</Etiqueta>
-                <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.5rem' }}>{datos.filas.length}</Typography>
+                <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2rem', lineHeight: 1.2 }}>{datos.filas.length}</Typography>
                 <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>En el período.</Typography>
               </Tarjeta>
             </Box>
@@ -86,7 +86,7 @@ export default function Reportes({ slug, tipo }) {
                 No hay órdenes {venta ? 'de venta' : 'de compra'} confirmadas en el período.
               </Typography>
             ) : (
-              <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '12px', overflow: 'auto', bgcolor: 'background.paper' }}>
+              <Box sx={{ borderRadius: '16px', overflow: 'auto', bgcolor: 'background.paper', boxShadow: 'var(--af-sombra)' }}>
                 <Table size="small" sx={{ '& td, & th': { fontSize: '0.84rem', borderColor: 'divider', whiteSpace: 'nowrap' } }}>
                   <TableHead>
                     <TableRow sx={{ '& th': { color: 'text.secondary', fontWeight: 500, bgcolor: 'action.hover' } }}>

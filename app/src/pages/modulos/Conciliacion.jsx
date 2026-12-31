@@ -21,7 +21,7 @@ const clp = (n) => `${n < 0 ? '−' : ''}$${Math.abs(Math.round(Number(n) || 0))
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const Mes = (m) => MESES[m - 1].charAt(0).toUpperCase() + MESES[m - 1].slice(1);
 const ddmm = (iso) => iso.split('-').reverse().slice(0, 2).join('-');
-const SORA = "'Sora', sans-serif";
+const SORA = "var(--af-titulos)";
 const NUM = { fontVariantNumeric: 'tabular-nums' };
 const TIPOS = [
   ['retiro_dueno', 'Retiro del dueño'], ['aporte_capital', 'Aporte de capital'],
@@ -39,7 +39,7 @@ const FILA_GRID = {
 const BANCOS = ['Santander', 'Banco de Chile', 'BCI', 'BancoEstado', 'Itaú', 'Scotiabank', 'BICE', 'Security', 'Falabella', 'Otro'];
 
 function Tarjeta({ children, sx }) {
-  return <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', bgcolor: 'background.paper', ...sx }}>{children}</Box>;
+  return <Box sx={{ borderRadius: '18px', bgcolor: 'background.paper', boxShadow: 'var(--af-sombra)', ...sx }}>{children}</Box>;
 }
 
 function ElCuadre({ slug, esEditor, onIr, version }) {
@@ -129,9 +129,8 @@ function ElCuadre({ slug, esEditor, onIr, version }) {
       </Tarjeta>
 
       {esEditor && (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, pt: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, pt: 1 }}>
           <Button variant="outlined" startIcon={<Upload size={15} />} onClick={() => onIr('cuentas')}>Subir cartolas</Button>
-          <Box sx={{ flex: 1 }} />
           <Button variant="outlined" startIcon={<Lock size={14} />} onClick={cerrar}>{c.cerrado ? `Reabrir ${MESES[c.mes - 1]}` : `Cerrar ${MESES[c.mes - 1]}`}</Button>
           {c.pendientes > 0 && !c.cerrado && <Button variant="contained" onClick={() => onIr('revisar', { anio: c.anio, mes: c.mes })}>Resolver {c.pendientes} pendientes</Button>}
         </Box>

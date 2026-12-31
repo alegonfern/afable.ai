@@ -12,6 +12,9 @@ import { useWorkspace } from '../../context/WorkspaceContext';
 import { api } from '../../services/api';
 import { seccionDe } from '../../layout/Dashboard/modulos';
 import { TONOS } from '../../theme/tonos';
+import PestanasConteo from '../../components/PestanasConteo';
+import Calendario from './Calendario';
+import PanelDocumento, { plazo } from './PanelDocumento';
 
 /*
  * Finanzas › Módulo (PMV financiero, 17-10-2026): la plata de la empresa. Contabilidad dice
@@ -21,11 +24,11 @@ import { TONOS } from '../../theme/tonos';
 
 const clp = (n) => (n == null ? '—' : `${n < 0 ? '−' : ''}$${Math.abs(Math.round(Number(n) || 0)).toLocaleString('es-CL')}`);
 const ddmm = (iso) => iso.split('-').reverse().join('-');
-const SORA = "'Sora', sans-serif";
+const SORA = "var(--af-titulos)";
 const NUM = { fontVariantNumeric: 'tabular-nums' };
 
 function Tarjeta({ children, sx }) {
-  return <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', bgcolor: 'background.paper', ...sx }}>{children}</Box>;
+  return <Box sx={{ borderRadius: '18px', bgcolor: 'background.paper', boxShadow: 'var(--af-sombra)', ...sx }}>{children}</Box>;
 }
 function Etiqueta({ children }) {
   return <Typography sx={{ fontSize: '0.74rem', fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'text.secondary' }}>{children}</Typography>;
@@ -47,11 +50,11 @@ function Caja({ slug, onIrConciliacion }) {
           <Button variant="contained" size="small" onClick={onIrConciliacion}>Ir a Conciliación</Button>
         </Tarjeta>
       )}
-      <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.3rem' }}>Para decidir hoy</Typography>
+      <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '1.7rem' }}>Para decidir hoy</Typography>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2 }}>
         <Tarjeta sx={{ p: 2.5 }}>
           <Etiqueta>Puede retirar hasta</Etiqueta>
-          <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.9rem', color: 'var(--af-color)', fontStyle: 'italic', mt: 0.5, ...NUM }}>{clp(c.puede_retirar)}</Typography>
+          <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2.5rem', lineHeight: 1.15, color: 'var(--af-color)', fontStyle: 'italic', mt: 0.5, ...NUM }}>{clp(c.puede_retirar)}</Typography>
           <Typography sx={{ fontSize: '0.84rem', color: 'text.secondary', mt: 0.5, lineHeight: 1.5 }}>
             {sinBanco ? 'Necesita el saldo de sus cuentas.' : c.puede_retirar === 0
               ? `Su caja no alcanza para cubrir lo que debe en ${c.horizonte_dias} días más un mes de reserva. Este mes conviene no retirar.`
@@ -60,7 +63,7 @@ function Caja({ slug, onIrConciliacion }) {
         </Tarjeta>
         <Tarjeta sx={{ p: 2.5 }}>
           <Etiqueta>Meses de caja</Etiqueta>
-          <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.9rem', mt: 0.5, ...NUM }}>
+          <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2.5rem', lineHeight: 1.15, mt: 0.5, ...NUM }}>
             {c.meses_de_caja == null ? '—' : `${String(c.meses_de_caja).replace('.', ',')} meses`}
           </Typography>
           <Typography sx={{ fontSize: '0.84rem', color: 'text.secondary', mt: 0.5, lineHeight: 1.5 }}>
@@ -69,7 +72,7 @@ function Caja({ slug, onIrConciliacion }) {
         </Tarjeta>
         <Tarjeta sx={{ p: 2.5 }}>
           <Etiqueta>Saldo en {c.horizonte_dias} días</Etiqueta>
-          <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.9rem', mt: 0.5, color: c.saldo_30_dias < 0 ? '#b42318' : 'text.primary', ...NUM }}>{clp(c.saldo_30_dias)}</Typography>
+          <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2.5rem', lineHeight: 1.15, mt: 0.5, color: c.saldo_30_dias < 0 ? '#b42318' : 'text.primary', ...NUM }}>{clp(c.saldo_30_dias)}</Typography>
           <Typography sx={{ fontSize: '0.84rem', color: 'text.secondary', mt: 0.5, lineHeight: 1.5 }}>
             Entradas esperadas {clp(c.entradas_esperadas)} − salidas comprometidas {clp(c.salidas_comprometidas)}.
           </Typography>
@@ -78,7 +81,7 @@ function Caja({ slug, onIrConciliacion }) {
       <Tarjeta sx={{ p: 2.5 }}>
         <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 2 }}>
           <Etiqueta>Disponible hoy</Etiqueta>
-          <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.5rem', ...NUM }}>{clp(c.disponible)}</Typography>
+          <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '1.7rem', ...NUM }}>{clp(c.disponible)}</Typography>
         </Box>
         {c.cuentas.map((x) => (
           <Box key={x.id} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.75, borderTop: '1px solid', borderColor: 'divider', mt: 1 }}>
@@ -102,10 +105,21 @@ const TRAMOS = [
   ['semana', 'Vence esta semana', TONOS.arena.color], ['mes', 'Vence este mes', '#c4b088'], ['despues', 'Después', '#e3dccb'],
 ];
 
+// Las pestañas de Por cobrar y Por pagar, por días de plazo (`dias` > 0: atrasada).
+const PLAZOS = [
+  ['todas', 'Todas', () => true],
+  ['vencidas', 'Vencidas', (f) => f.dias > 0],
+  ['semana', 'Próximos 7 días', (f) => f.dias <= 0 && f.dias >= -7],
+  ['mes', '8 a 30 días', (f) => f.dias < -7 && f.dias >= -30],
+  ['despues', 'Después', (f) => f.dias < -30],
+];
+
 function Cuentas({ slug, tipo, esEditor }) {
   const theme = useTheme();
   const [d, setD] = useState(null);
   const [vista, setVista] = useState('documento');
+  const [pestana, setPestana] = useState('todas');
+  const [abierto, setAbierto] = useState(null);
   const cargar = useCallback(() => api.finanzas.cuentasPor(slug, tipo).then(({ data }) => setD(data)), [slug, tipo]);
   useEffect(() => { cargar(); }, [cargar]);
   const cobrar = tipo === 'cobrar';
@@ -120,12 +134,13 @@ function Cuentas({ slug, tipo, esEditor }) {
 
   if (!d) return <CircularProgress size={20} sx={{ m: 'auto' }} />;
   const cambio = d.total - d.cierre_mes_anterior;
+  const filas = d.documentos.filter(PLAZOS.find(([k]) => k === pestana)[2]);
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.3fr 1fr' }, gap: 2 }}>
         <Box>
           <Etiqueta>Total por {cobrar ? 'cobrar' : 'pagar'}</Etiqueta>
-          <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2.6rem', letterSpacing: '-0.02em', ...NUM }}>{clp(d.total)}</Typography>
+          <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '3.2rem', lineHeight: 1.15, letterSpacing: '-0.02em', ...NUM }}>{clp(d.total)}</Typography>
           <Chip size="small" label={`${cambio >= 0 ? '▲ +' : '▼ '}${clp(cambio)} vs cierre del mes anterior`} sx={{ fontFamily: 'inherit', bgcolor: 'action.hover', mb: 1 }} />
           <Typography sx={{ fontSize: '1.05rem', color: 'text.secondary' }}>{clp(d.vencido)} vencido ({d.porcentaje_vencido}%)</Typography>
           {/* Vencimientos por tramo */}
@@ -145,7 +160,7 @@ function Cuentas({ slug, tipo, esEditor }) {
           </Box>
         </Box>
         <Tarjeta sx={{ p: 2.5 }}>
-          <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.15rem', mb: 1 }}>Prioridad de {cobrar ? 'cobro' : 'pago'}</Typography>
+          <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.25rem', mb: 1 }}>Prioridad de {cobrar ? 'cobro' : 'pago'}</Typography>
           {d.prioridad.length === 0 && <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary' }}>Nada vencido.</Typography>}
           {d.prioridad.map((f) => (
             <Box key={f.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 1, borderTop: '1px solid', borderColor: 'divider' }}>
@@ -161,11 +176,16 @@ function Cuentas({ slug, tipo, esEditor }) {
       </Box>
 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.15rem', flex: 1 }}>{cobrar ? 'Cuentas por cobrar' : 'Cuentas por pagar'}</Typography>
+        <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.25rem', flex: 1 }}>{cobrar ? 'Cuentas por cobrar' : 'Cuentas por pagar'}</Typography>
         {[['documento', 'Por documento'], ['contraparte', cobrar ? 'Por cliente' : 'Por proveedor']].map(([k, l]) => (
           <Chip key={k} label={l} onClick={() => setVista(k)} variant={vista === k ? 'filled' : 'outlined'} sx={{ fontFamily: 'inherit' }} />
         ))}
       </Box>
+      {vista === 'documento' && (
+        <Box sx={{ display: 'flex' }}>
+          <PestanasConteo valor={pestana} onChange={setPestana} opciones={PLAZOS.map(([k, texto, cumple]) => [k, texto, d.documentos.filter(cumple).length])} />
+        </Box>
+      )}
       <Tarjeta sx={{ overflow: 'auto' }}>
         <Table size="small" sx={{ '& td, & th': { fontSize: '0.86rem', borderColor: 'divider', whiteSpace: 'nowrap' } }}>
           {vista === 'documento' ? (
@@ -175,16 +195,17 @@ function Cuentas({ slug, tipo, esEditor }) {
                 <TableCell>Vence</TableCell><TableCell align="right">Plazo</TableCell><TableCell align="right">Monto</TableCell><TableCell />
               </TableRow></TableHead>
               <TableBody>
-                {d.documentos.length === 0 && <TableRow><TableCell colSpan={7} sx={{ textAlign: 'center', color: 'text.secondary', py: 3 }}>Nada pendiente.</TableCell></TableRow>}
-                {d.documentos.map((f) => (
-                  <TableRow key={f.id} hover>
+                {filas.length === 0 && <TableRow><TableCell colSpan={7} sx={{ textAlign: 'center', color: 'text.secondary', py: 3 }}>Nada pendiente.</TableCell></TableRow>}
+                {filas.map((f) => (
+                  <TableRow key={f.id} hover selected={abierto?.id === f.id} tabIndex={0} sx={{ cursor: 'pointer', '&.Mui-selected, &.Mui-selected:hover': { bgcolor: 'action.hover' } }}
+                    onClick={() => setAbierto(f)} onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) setAbierto(f); }}>
                     <TableCell sx={{ maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis' }}>{f.razon_social}</TableCell>
                     <TableCell>{f.tipo_nombre} {f.folio}</TableCell>
                     <TableCell sx={NUM}>{ddmm(f.emision)}</TableCell>
                     <TableCell sx={NUM}>{ddmm(f.vence)}</TableCell>
-                    <TableCell align="right" sx={{ color: f.dias > 0 ? '#b42318' : 'text.secondary', ...NUM }}>{f.dias > 0 ? `${f.dias} de atraso` : f.dias === 0 ? 'vence hoy' : `en ${-f.dias} días`}</TableCell>
+                    <TableCell align="right" sx={{ color: f.dias > 0 ? '#b42318' : 'text.secondary', ...NUM }}>{plazo(f.dias)}</TableCell>
                     <TableCell align="right" sx={{ fontWeight: 600, ...NUM }}>{clp(f.monto)}</TableCell>
-                    <TableCell padding="none">{esEditor && <Button size="small" onClick={() => marcar(f)} sx={{ fontSize: '0.74rem' }}>{cobrar ? 'Cobrada' : 'Pagada'}</Button>}</TableCell>
+                    <TableCell padding="none">{esEditor && <Button size="small" onClick={(e) => { e.stopPropagation(); marcar(f); }} sx={{ fontSize: '0.74rem' }}>{cobrar ? 'Cobrada' : 'Pagada'}</Button>}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -210,6 +231,10 @@ function Cuentas({ slug, tipo, esEditor }) {
           )}
         </Table>
       </Tarjeta>
+      {abierto && (
+        <PanelDocumento key={abierto.id} slug={slug} doc={abierto} tipo={tipo} esEditor={esEditor}
+          onCerrar={() => setAbierto(null)} onHecho={() => { setAbierto(null); cargar(); }} />
+      )}
     </Box>
   );
 }
@@ -220,13 +245,13 @@ function CuentaDueno({ slug, onIrConciliacion }) {
   if (!d) return <CircularProgress size={20} sx={{ m: 'auto' }} />;
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.3rem' }}>Su cuenta con la empresa</Typography>
+      <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '1.7rem' }}>Su cuenta con la empresa</Typography>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
         <Tarjeta sx={{ p: 2.5 }}><Etiqueta>Retiros acumulados</Etiqueta>
-          <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.6rem', mt: 0.5, ...NUM }}>{clp(d.retiros)}</Typography>
+          <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2.1rem', mt: 0.5, ...NUM }}>{clp(d.retiros)}</Typography>
           <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>Total retirado como ganancia.</Typography></Tarjeta>
         <Tarjeta sx={{ p: 2.5 }}><Etiqueta>Capital invertido</Etiqueta>
-          <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.6rem', mt: 0.5, ...NUM }}>{clp(d.capital)}</Typography>
+          <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2.1rem', mt: 0.5, ...NUM }}>{clp(d.capital)}</Typography>
           <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>Total aportado de su bolsillo.</Typography></Tarjeta>
       </Box>
       <Tarjeta sx={{ overflow: 'auto' }}>
@@ -266,7 +291,7 @@ export default function FinanzasPage() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0, width: '100%' }}>
       <PageHeader title={seccion.label} crumbs={[{ label: 'Finanzas', to: '/app/finanzas' }]} back="/app" backLabel="Inicio" />
-      <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', px: 3, py: 2.5, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', px: 3, pt: 2.5, pb: { xs: 2.5, sm: 9 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
         {!slug ? (
           <Typography sx={{ m: 'auto', color: 'text.secondary' }}>Primero tiene que crear su empresa en Afable.</Typography>
         ) : (
@@ -274,6 +299,7 @@ export default function FinanzasPage() {
             {vista === 'caja' && <Caja key={`caja-${version}`} slug={slug} onIrConciliacion={irConciliacion} />}
             {vista === 'por-cobrar' && <Cuentas key={`cobrar-${version}`} slug={slug} tipo="cobrar" esEditor={esEditor} />}
             {vista === 'por-pagar' && <Cuentas key={`pagar-${version}`} slug={slug} tipo="pagar" esEditor={esEditor} />}
+            {vista === 'calendario' && <Calendario key={`calendario-${version}`} slug={slug} esEditor={esEditor} />}
             {vista === 'cuenta-dueno' && <CuentaDueno key={`dueno-${version}`} slug={slug} onIrConciliacion={irConciliacion} />}
           </>
         )}

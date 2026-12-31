@@ -314,7 +314,7 @@ export default function AjustesPage() {
         ) : (
           <>
             {botonVolver}
-            <Typography sx={{ fontFamily: "'Sora', 'Inter', sans-serif", fontSize: '1.5rem', fontWeight: 600, mb: 2, px: 1 }}>Configuración</Typography>
+            <Typography sx={{ fontFamily: "var(--af-titulos)", fontSize: '1.5rem', fontWeight: 600, mb: 2, px: 1 }}>Configuración</Typography>
             <MenuMovil dte={dte} onNueva={abrirNueva} onElegir={ir} />
           </>
         )}

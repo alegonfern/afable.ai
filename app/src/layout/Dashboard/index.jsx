@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import BurbujaSoporte from '../../components/BurbujaSoporte';
 import { Box, useMediaQuery, useTheme } from '@mui/material';
-import Header from './Header';
+import Header, { MARCO } from './Header';
 import Drawer from './Drawer';
 import { PanelLateral, PanelLateralProvider, SoloSinPanel } from './PanelLateral';
 import ProgresoFlotante from '../../components/ProgresoFlotante';
@@ -37,6 +37,9 @@ export default function DashboardLayout() {
     return () => window.removeEventListener('keydown', onKey);
   }, [focusMode]);
 
+  // En el computador, el contenido va en un recuadro redondeado sobre el color del menú.
+  const marco = !focusMode && !matchDownLG;
+
   if (enAjustes) {
     return (
       <PanelLateralProvider>
@@ -49,7 +52,7 @@ export default function DashboardLayout() {
 
   return (
     <PanelLateralProvider>
-    <Box sx={{ display: 'flex', width: '100%', minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box sx={{ display: 'flex', width: '100%', minHeight: '100vh', bgcolor: marco ? 'var(--af-menu)' : 'background.default' }}>
       {!focusMode && <Header open={drawerOpen} handleDrawerToggle={handleDrawerToggle} />}
       {!focusMode && <Drawer open={drawerOpen} handleDrawerToggle={handleDrawerToggle} />}
 
@@ -69,13 +72,13 @@ export default function DashboardLayout() {
           // En el teléfono, el alto visible de verdad: con 100vh la barra del navegador
           // tapa el borde de abajo (y con él, la caja del chat).
           '@supports (height: 100dvh)': { height: '100dvh', minHeight: '100dvh' },
-          bgcolor: 'background.default',
           display: 'flex',
           flexDirection: 'column',
-          pt: focusMode ? 0 : '52px',
+          pt: focusMode ? 0 : marco ? `${52 + MARCO}px` : '52px',
+          pr: marco ? `${MARCO}px` : 0,
           // En el teléfono, una franja libre abajo para el botón de soporte, que si no
           // tapa la última línea de cada pantalla.
-          pb: { xs: focusMode ? 0 : '58px', sm: 0 },
+          pb: marco ? `${MARCO}px` : { xs: focusMode ? 0 : '58px', sm: 0 },
           transition: 'padding-top 0.2s ease',
         }}
       >
@@ -83,7 +86,10 @@ export default function DashboardLayout() {
             su contenido, así que una pantalla que crece (el chat cuando se
             despliega la vitrina de agentes) empuja el layout fuera del alto de
             la ventana en vez de repartirse el espacio. */}
-        <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <Box sx={{
+          flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column',
+          ...(marco && { bgcolor: 'background.default', border: '1px solid', borderTop: 0, borderColor: 'var(--af-marco)', borderRadius: '0 0 14px 14px', overflow: 'hidden' }),
+        }}>
           <Outlet context={{ focusMode, toggleFocusMode }} />
         </Box>
       </Box>

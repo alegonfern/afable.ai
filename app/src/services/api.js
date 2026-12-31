@@ -198,6 +198,17 @@ export const api = {
   getWorkspaces: () => apiClient.get('/workspaces/'),
   getSectors: () => apiClient.get('/workspaces/sectores/'),
   createWorkspace: (data) => apiClient.post('/workspaces/', data),
+  // Dashboards (19-11-2026): indicadores del catálogo que se actualizan cada hora.
+  getDashboardsCatalogo: (slug) => apiClient.get(`/workspaces/${slug}/dashboards/catalogo/`),
+  getDashboards: (slug) => apiClient.get(`/workspaces/${slug}/dashboards/`),
+  crearDashboard: (slug, data) => apiClient.post(`/workspaces/${slug}/dashboards/`, data),
+  getDashboardDetalle: (slug, id) => apiClient.get(`/workspaces/${slug}/dashboards/${id}/`),
+  editarDashboard: (slug, id, data) => apiClient.patch(`/workspaces/${slug}/dashboards/${id}/`, data),
+  borrarDashboard: (slug, id) => apiClient.delete(`/workspaces/${slug}/dashboards/${id}/`),
+  agregarIndicadores: (slug, id, indicadores) => apiClient.post(`/workspaces/${slug}/dashboards/${id}/indicadores/`, { indicadores }),
+  quitarIndicador: (slug, id, indicador) => apiClient.delete(`/workspaces/${slug}/dashboards/${id}/indicadores/${indicador}/`),
+  actualizarDashboard: (slug, id) => apiClient.post(`/workspaces/${slug}/dashboards/${id}/actualizar/`),
+
   getWorkspace: (slug) => apiClient.get(`/workspaces/${slug}/`),
   // Acepta JSON o un FormData (el logo). El cliente fuerza `application/json` por
   // omisión, y con ese encabezado el multipart viaja sin su boundary y el backend

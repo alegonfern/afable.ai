@@ -7,11 +7,14 @@ import { toast } from 'react-toastify';
 import { api } from '../services/api';
 import { authService } from '../services/auth';
 import { Logo } from '../components/Logo';
+import { Signo } from '../components/Signo';
+import { useThemeMode } from '../context/ThemeContext';
 import AuthFondo from './AuthFondo';
 import './AuthPages.css';
 
 export default function Login() {
   const navigate = useNavigate();
+  const { mode } = useThemeMode();
   const location = useLocation();
 
   // A donde ir despues de entrar. Lo usa el link de invitacion, que manda a
@@ -63,6 +66,7 @@ export default function Login() {
         <Link to="/" className="auth-brand">
           <Logo size={24} />
         </Link>
+        <div className="auth-signo"><Signo size={84} color={mode === 'dark' ? '242,242,242' : '36,36,36'} /></div>
 
         <h1 className="auth-title">
           Bienvenido de <span className="accent">vuelta.</span>

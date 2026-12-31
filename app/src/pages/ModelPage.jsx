@@ -55,7 +55,7 @@ function MapView({ entities, edges, pos, dims, selected, setSelected, theme }) {
               fill={cardBg} stroke={active ? 'var(--af-acento)' : theme.palette.divider} strokeWidth={active ? 2 : 1.2} />
             <circle cx={p.x + 16} cy={p.y + p.h / 2} r="4" fill={e.color} />
             <text x={p.x + 30} y={p.y + 24} fontSize="13" fontWeight="600"
-              fill={theme.palette.text.primary} fontFamily="'Sora','Inter',sans-serif">{e.table}</text>
+              fill={theme.palette.text.primary} style={{ fontFamily: 'var(--af-titulos)' }}>{e.table}</text>
             <text x={p.x + 30} y={p.y + 40} fontSize="10" fill={theme.palette.text.secondary}
               fontFamily="'JetBrains Mono', monospace">{fmt(e.count)} reg.</text>
           </g>

@@ -26,7 +26,7 @@ import IsotipoPensando from './IsotipoPensando';
 import { TONOS } from '../theme/tonos';
 import { api } from '../services/api';
 
-const DISPLAY = `'Sora', 'Inter', sans-serif`;
+const DISPLAY = `var(--af-titulos)`;
 
 // Cada cuánto se vuelve a preguntar. Un minuto: lo suficiente para enterarse mientras se
 // trabaja, y lo bastante espaciado para no golpear la API por una campana.

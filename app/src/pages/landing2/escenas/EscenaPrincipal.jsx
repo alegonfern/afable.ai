@@ -34,7 +34,7 @@ const GUION_BASE = [
   {
     titulo: 'Factura desde el chat',
     dura: 8200,
-    pedido: 'Factura a Comercial Andes el plan anual: 12 licencias a $89.000',
+    pedido: 'Factura a Kuro Diseño el plan anual: 12 licencias a $89.000',
     pasos: [[1, 300], [2, 2400], [3, 2700], [4, 3600], [5, 5000], [6, 6200]],
   },
   {
@@ -57,7 +57,7 @@ const FINAL = 99;
 const MOVIMIENTOS = [
   { banco: 'Abono Stripe', doc: '4 facturas de suscripción', monto: 2340000 },
   { banco: 'Cargo AWS', doc: 'Factura de compra 88213', monto: -1212400 },
-  { banco: 'Transferencia Comercial Andes', doc: 'Factura 1043', monto: 1071000 },
+  { banco: 'Transferencia Kuro Diseño', doc: 'Factura 1043', monto: 1071000 },
   { banco: 'Pago Buk · sueldos', doc: 'Liquidaciones de octubre', monto: -24100000 },
 ];
 
@@ -156,7 +156,7 @@ function CapFactura({ p, pedido, sinAnimar }) {
               transition={{ duration: 0.45, ease: EASE, delay: 0.1 }}
             >
               <div className="esc-fact__cab">
-                <span className="esc-fact__tipo"><FileText size={14} /> Factura · Comercial Andes SpA</span>
+                <span className="esc-fact__tipo"><FileText size={14} /> Factura · Kuro Diseño SpA</span>
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.i
                     key={estado}

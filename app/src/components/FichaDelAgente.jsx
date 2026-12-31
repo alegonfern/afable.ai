@@ -24,7 +24,7 @@ import {
 import { FileText, MessageSquare, Plug, Sparkles, X } from 'lucide-react';
 import { api } from '../services/api';
 
-const DISPLAY = `'Sora', 'Inter', sans-serif`;
+const DISPLAY = `var(--af-titulos)`;
 
 function Titulo({ children }) {
   return (

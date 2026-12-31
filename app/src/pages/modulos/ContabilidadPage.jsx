@@ -268,7 +268,7 @@ export default function ContabilidadPage() {
         backLabel="Inicio"
       />
 
-      <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', px: 3, py: 2.5, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', px: 3, pt: 2.5, pb: { xs: 2.5, sm: 9 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
         {/* Sin empresa no hay a quién cargarle nada: se dice, en vez de girar para siempre. */}
         {!slug ? (
           <Typography sx={{ m: 'auto', color: 'text.secondary', fontSize: '0.9rem', textAlign: 'center', maxWidth: 420 }}>
