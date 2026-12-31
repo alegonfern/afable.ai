@@ -33,7 +33,7 @@ const PERMISOS = [
 
 const SOLO_ADMIN = 'Solo un administrador de la empresa puede cambiar esto.';
 
-function Logo({ empresa, esAdmin, recargar }) {
+export function Logo({ empresa, esAdmin, recargar }) {
   const [subiendo, setSubiendo] = useState(false);
   const subir = async (archivo) => {
     if (archivo === undefined) return;
@@ -55,16 +55,20 @@ function Logo({ empresa, esAdmin, recargar }) {
   };
   return (
     <Tarjeta titulo="Logo"
-      descripcion="Identifica a la empresa en Afable y sale impreso en sus facturas, cotizaciones y órdenes."
-      pie={esAdmin ? 'Cuadrado, PNG o SVG, hasta 2 MB. Sin logo se usan las iniciales.' : SOLO_ADMIN}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5 }}>
-        <MarcaWorkspace workspace={empresa} size={64} radio="14px" />
+      descripcion="Identifica a la empresa en Afable y sale impreso en sus documentos."
+      pie={esAdmin ? 'PNG, JPG o WebP, hasta 2 MB. Con fondo transparente se imprime mejor.' : SOLO_ADMIN}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, flexWrap: 'wrap' }}>
+        {/* Entero, como sale impreso: un logo ancho no se recorta. */}
+        {empresa.logo_url ? (
+          <Box component="img" src={empresa.logo_url} alt={`Logo de ${empresa.name}`} sx={{ height: 64, maxWidth: 200, objectFit: 'contain', bgcolor: '#fff',
+            border: '1px solid', borderColor: 'divider', borderRadius: '10px', p: 1, boxSizing: 'border-box' }} />
+        ) : <MarcaWorkspace workspace={empresa} size={64} radio="14px" />}
         {esAdmin && (
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Button component="label" variant="outlined" size="small" disabled={subiendo} startIcon={<Upload size={14} />}
               sx={{ borderRadius: '8px', textTransform: 'none', fontWeight: 600 }}>
               {empresa.logo_url ? 'Cambiar logo' : 'Subir logo'}
-              <input hidden type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onChange={(e) => subir(e.target.files?.[0])} />
+              <input hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => subir(e.target.files?.[0])} />
             </Button>
             {empresa.logo_url && (
               <Button size="small" disabled={subiendo} onClick={() => subir(null)}

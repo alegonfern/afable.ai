@@ -1,5 +1,6 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
+from apps.demo.views import DemoView
 from .views import (
     LoginView, RegisterView,
     PasswordResetRequestView, PasswordResetConfirmView,
@@ -8,6 +9,7 @@ from .views import (
 
 urlpatterns = [
     path('login/', LoginView.as_view(), name='auth-login'),
+    path('demo/', DemoView.as_view(), name='auth-demo'),
     path('register/', RegisterView.as_view(), name='auth-register'),
     path('google/login/', GoogleLoginStartView.as_view(), name='auth-google-login'),
     path('google/callback/', GoogleLoginCallbackView.as_view(), name='auth-google-callback'),

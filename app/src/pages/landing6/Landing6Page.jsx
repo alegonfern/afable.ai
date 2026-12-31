@@ -19,7 +19,6 @@ import copilot from '../../assets/logos/ia/copilot.svg';
 import perplexity from '../../assets/logos/ia/perplexity.svg';
 import fotoControl from '../../assets/landing2/ing-control.jpg';
 import fotoRover from '../../assets/landing2/ing-rover.jpg';
-import fotoPie from '../../assets/landing2/ing-motor.jpg';
 import { Conversa, EASE, IsotipoNegro, Mapa, Signo, useGuion } from './piezas';
 import './Landing6.css';
 
@@ -250,6 +249,22 @@ function Pregunta({ p, r }) {
   );
 }
 
+/* El cierre: el asterisco asoma desde abajo, gira con la página y respira. */
+function SignoPie() {
+  const medir = () => Math.round(Math.min(1600, Math.max(620, window.innerWidth * 1.08)));
+  const [size, setSize] = useState(medir);
+  useEffect(() => {
+    const ajustar = () => setSize(medir());
+    window.addEventListener('resize', ajustar);
+    return () => window.removeEventListener('resize', ajustar);
+  }, []);
+  return (
+    <div className="c6-pie__signo" aria-hidden="true" style={{ height: size * 0.42 }}>
+      <Signo size={size} forma="luz" conScroll respira vuelta={3200} />
+    </div>
+  );
+}
+
 export default function Landing6Page() {
   const pie = useRef(null);
   const [enPie, setEnPie] = useState(false);
@@ -282,12 +297,13 @@ export default function Landing6Page() {
 
       <main>
         <section className="c6-hero">
-          <motion.div {...sube()}><Signo size={200} /></motion.div>
+          <motion.div {...sube()} className="c6-hero__signo"><Signo size={300} forma="red" /></motion.div>
           <motion.span className="c6-chapa" {...sube(0.08)}>Afable</motion.span>
           <motion.h1 {...sube(0.14)}>Agentes de backoffice para empresas.</motion.h1>
           <motion.p {...sube(0.2)}>Un ERP simple y agéntico. Automatiza y realiza toda la operación de tu empresa desde un chat.</motion.p>
           <motion.div className="c6-botones" {...sube(0.26)}>
             <Link to="/register" className="c6-btn c6-btn--negro">Probar la plataforma</Link>
+            <Link to="/demo" className="c6-btn c6-btn--blanco">Ingresar en modo demo</Link>
             <a href="#agendar" className="c6-btn c6-btn--blanco">Agendar una demo</a>
           </motion.div>
         </section>
@@ -485,7 +501,7 @@ export default function Landing6Page() {
           <div><h3>Cuenta</h3><Link to="/register">Crear cuenta</Link><Link to="/login">Ingresar</Link><a href="#agendar">Agendar demo</a></div>
         </div>
         <div className="c6-pie__base"><span>© 2026 Afable</span><span>Fotografías: NASA · NASA/JPL-Caltech/MSSS</span></div>
-        <div className="c6-pie__nombre" aria-hidden="true" style={{ backgroundImage: `url(${fotoPie})` }}>Afable</div>
+        <SignoPie />
       </footer>
 
       <a href="#agendar" className={`c6-flotante${botonEnPie ? ' is-claro' : ''}`} aria-label="Agendar una demo">

@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     'apps.conectores',
     # Dashboards con indicadores del catálogo, creados desde el chat (19-11-2026).
     'apps.tableros',
+    # El diseño de los documentos que imprime la empresa: logo, colores, letra y pie (31-12-2026).
+    'apps.documentos',
 ]
 
 MIDDLEWARE = [
@@ -115,7 +117,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        # El JWT de siempre, con los candados del modo demo.
+        'apps.demo.acceso.Autenticacion',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
@@ -123,6 +126,7 @@ REST_FRAMEWORK = {
     # Solo aplica a vistas que declaran throttle_scope (p. ej. el chat público de leads).
     'DEFAULT_THROTTLE_RATES': {
         'lead_chat': '20/min',
+        'demo': '10/hour',
     },
 }
 

@@ -35,9 +35,10 @@ def _html(n, url):
 
 def enviar_pendientes(ahora):
     """Manda por correo los avisos sin leer de hace más de ESPERA. Devuelve cuántos mandó."""
+    from apps.demo.acceso import DOMINIO          # el correo del modo demo no existe
     pendientes = (Notificacion.objects.filter(leida=False, correo_enviado_en__isnull=True,
                                               created_at__lte=ahora - ESPERA, created_at__gte=ahora - VIGENCIA)
-                  .select_related('user').order_by('created_at')[:50])
+                  .exclude(user__email__endswith=DOMINIO).select_related('user').order_by('created_at')[:50])
     enviados = 0
     for n in pendientes:
         # Se marca antes de mandar: si el envío falla, no se reintenta en cada vuelta para siempre.

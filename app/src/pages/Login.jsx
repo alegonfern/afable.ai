@@ -152,6 +152,7 @@ export default function Login() {
           </svg>
           Continuar con Google
         </button>
+        <Link className="auth-btn-google auth-btn-demo" to="/demo">Ingresar en modo demo</Link>
 
         <p className="auth-foot">
           ¿No tiene cuenta? <Link className="auth-link" to={`/register${location.search}`}>Regístrese</Link>

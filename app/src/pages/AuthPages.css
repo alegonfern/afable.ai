@@ -312,6 +312,9 @@
   color: var(--v-text);
 }
 
+/* Mismo botón que el de Google, como enlace al modo demo. */
+.auth-btn-demo { margin-top: 10px; text-decoration: none; }
+
 /* Footer text */
 .auth-foot {
   text-align: center;

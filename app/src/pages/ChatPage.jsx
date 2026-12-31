@@ -360,7 +360,7 @@ function Bienvenida() {
   const d = useTheme().palette.mode === 'dark';
   return (
     <Entra sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', px: 2, pb: 1.5 }}>
-      <Signo size={132} color={d ? '242,242,242' : '36,36,36'} />
+      <Signo size={176} forma="red" color={d ? '242,242,242' : '36,36,36'} />
       <Typography component="h1" sx={{ fontFamily: 'var(--af-titulos)', fontSize: { xs: '1.9rem', md: '2.7rem' }, fontWeight: 700,
         letterSpacing: '-0.01em', lineHeight: 1.05, mt: 3.5 }}>
         Pídale algo a Afable

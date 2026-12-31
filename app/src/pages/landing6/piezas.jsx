@@ -149,7 +149,7 @@ export function Mapa({ izquierda, derecha, activo, onActivo, tituloIzq, tituloDe
           </motion.span>
         ))}
         <span className="c6-centro" style={{ width: r * 2, height: r * 2, left: cx - r, top: cy - r }}>
-          <Signo size={chico ? 54 : 84} paso={0.083} />
+          <Signo size={chico ? 68 : 104} forma="red" />
         </span>
       </div>
     </div>
