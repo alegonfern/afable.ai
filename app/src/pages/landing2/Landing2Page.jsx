@@ -283,7 +283,7 @@ export function MenuPrincipal({ links = LINKS }) {
 }
 
 const MOVIMIENTOS = [
-  { fecha: '14 oct', origen: 'Banco', detalle: 'Transferencia Comercial Andes', monto: '$148.750', estado: 'Conciliado' },
+  { fecha: '14 oct', origen: 'Banco', detalle: 'Transferencia Kuro Diseño', monto: '$148.750', estado: 'Conciliado' },
   { fecha: '14 oct', origen: 'Venta', detalle: 'Factura N° 1043', monto: '$148.750', estado: 'Emitida' },
   { fecha: '13 oct', origen: 'Compra', detalle: 'Factura proveedor N° 88213', monto: '$412.000', estado: 'Por confirmar' },
   { fecha: '13 oct', origen: 'Banco', detalle: 'Pago arriendo oficina', monto: '$950.000', estado: 'Conciliado' },

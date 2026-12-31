@@ -79,6 +79,15 @@ class Command(BaseCommand):
         except Exception as e:
             self.stdout.write(self.style.ERROR(f'  conectores: {e}'))
 
+        # Los indicadores de los Dashboards que llevan una hora o más sin calcularse.
+        try:
+            from apps.tableros.servicio import refrescar_vencidos
+            n = refrescar_vencidos()
+            if n:
+                self.stdout.write(f'  dashboards: {n} indicadores al día')
+        except Exception as e:
+            self.stdout.write(self.style.ERROR(f'  dashboards: {e}'))
+
         # El dólar y la UF del día, para las cotizaciones y órdenes en otra moneda.
         try:
             from apps.comercial.cambio import actualizar_hoy

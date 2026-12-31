@@ -15,7 +15,7 @@ import './escenas.css';
  * total que sube) → la envía al SII → emitida con folio → queda registrada en Ventas.
  */
 
-const PEDIDO = 'Factura a Comercial Andes 12 sillas a $45.000 y 2 escritorios a $180.000';
+const PEDIDO = 'Factura a Kuro Diseño 12 sillas a $45.000 y 2 escritorios a $180.000';
 const LINEAS = [
   { detalle: 'Silla ergonómica', cantidad: 12, precio: 45000 },
   { detalle: 'Escritorio 140 cm', cantidad: 2, precio: 180000 },
@@ -70,7 +70,7 @@ function Factura({ fase, sinAnimar }) {
       </div>
 
       <div className="esc-fact__cliente">
-        <b>Comercial Andes SpA</b>
+        <b>Kuro Diseño SpA</b>
         <span>RUT 76.123.456-7 · Pago a 30 días</span>
       </div>
 
@@ -154,7 +154,7 @@ export default function EscenaFacturar() {
     >
       <div className="esc__barra">
         <span /><span /><span />
-        <em>Chat · Empresa de ejemplo</em>
+        <em>Chat · Lumbre</em>
         <i className="esc__vivo"><b />En línea</i>
       </div>
 

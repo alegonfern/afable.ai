@@ -60,6 +60,8 @@ def modulo_de(nombre, args):
         return 'finanzas' if args.get('consulta') in DE_FINANZAS else 'contabilidad'
     if nombre == 'guia_libros_sii':
         return 'contabilidad'
+    if nombre == 'dashboards':
+        return 'dashboards'
     return None
 
 
@@ -87,6 +89,8 @@ def _de(nombre, args, resultado, org=None):
             return _finanzas(args, resultado)
         if nombre == 'conciliar_banco':
             return _conciliar(args, resultado)
+        if nombre == 'dashboards':
+            return _dashboards(args, resultado)
         if nombre == 'guia_libros_sii':
             return {'tipo': 'guia', 'modulo': 'contabilidad', 'titulo': 'Cómo bajar sus libros del SII',
                     'subtitulo': 'Paso a paso, y el archivo se sube aquí mismo', 'libro': resultado.get('guia', 'compras')}
@@ -367,4 +371,34 @@ def _finanzas(args, r):
                             'proporcion': round((f['monto'] or 0) / mayor, 3)} for f in filas],
                 'totales': [{'etiqueta': 'Total', 'valor': _clp(g.get('total', 0)), 'destacado': True}],
                 'enlace': '/app/contabilidad/categorias'}
+    return None
+
+
+# ── Dashboards (19-11-2026) ──────────────────────────────────────────────────────
+
+BOTON_DASHBOARD = {'crear': 'Crear dashboard', 'agregar': 'Agregar', 'quitar': 'Quitar'}
+
+
+def _dashboards(args, r):
+    if r.get('requiere_confirmacion'):
+        accion = r.get('accion', 'crear')
+        return {'tipo': 'confirmar', 'modulo': 'dashboards', 'titulo': f'Dashboard «{r.get("nombre", "")}»',
+                'texto': r.get('se_hara', ''), 'items': r.get('indicadores', []),
+                'boton': BOTON_DASHBOARD.get(accion, 'Confirmar')}
+    if r.get('creado'):
+        n = len(r.get('indicadores') or [])
+        return {'tipo': 'hecho', 'modulo': 'dashboards', 'titulo': 'Dashboard creado', 'estado': f'{n} indicadores',
+                'texto': f'«{r["nombre"]}» quedó en el módulo Dashboards: ' + ', '.join(r.get('indicadores') or []) + '.',
+                'nota': 'Los datos se actualizan cada hora.', 'enlace': r.get('enlace', '')}
+    if r.get('agregados') or r.get('quitados'):
+        hecho = 'agregados' if r.get('agregados') else 'quitados'
+        return {'tipo': 'hecho', 'modulo': 'dashboards', 'titulo': f'Indicadores {hecho}',
+                'texto': f'«{r["nombre"]}»: ' + ', '.join(r[hecho]) + '.', 'enlace': r.get('enlace', '')}
+    if 'dashboards' in r:
+        if not r['dashboards']:
+            return None
+        return {'tipo': 'lista', 'modulo': 'dashboards', 'titulo': 'Sus dashboards',
+                'filas': [{'titulo': d['nombre'], 'detalle': f'{len(d["indicadores"])} indicadores',
+                           'enlace': f'/app/dashboards/{d["id"]}'} for d in r['dashboards'][:MAX_FILAS]],
+                'enlace': '/app/dashboards'}
     return None

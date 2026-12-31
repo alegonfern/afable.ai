@@ -14,12 +14,12 @@ import { TONOS } from '../../theme/tonos';
 
 const clp = (n) => (n == null ? '—' : `${n < 0 ? '−' : ''}$${Math.abs(Math.round(Number(n) || 0)).toLocaleString('es-CL')}`);
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const SORA = "'Sora', sans-serif";
+const SORA = "var(--af-titulos)";
 const NUM = { fontVariantNumeric: 'tabular-nums' };
 const pct = (v) => `${String(v).replace('.', ',')}%`;
 
 function Tarjeta({ children, sx }) {
-  return <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', bgcolor: 'background.paper', ...sx }}>{children}</Box>;
+  return <Box sx={{ borderRadius: '18px', bgcolor: 'background.paper', boxShadow: 'var(--af-sombra)', ...sx }}>{children}</Box>;
 }
 function Etiqueta({ children }) {
   return <Typography sx={{ fontSize: '0.74rem', fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'text.secondary' }}>{children}</Typography>;
@@ -40,7 +40,7 @@ function Resumen({ datos }) {
         ].map(([t, v, d]) => (
           <Tarjeta key={t} sx={{ p: 2.5 }}>
             <Etiqueta>{t}</Etiqueta>
-            <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.6rem', mt: 0.5, ...NUM }}>{v}</Typography>
+            <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2rem', lineHeight: 1.2, mt: 0.5, ...NUM }}>{v}</Typography>
             <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: 0.5 }}>{d}</Typography>
           </Tarjeta>
         ))}

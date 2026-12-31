@@ -13,7 +13,7 @@ export const IAS = [
   { nombre: 'Claude', pide: 'Factura el pedido 142.', responde: 'Lista la factura N° 1044 por $148.750. ¿La confirmas?' },
   { nombre: 'Gemini', pide: 'Concilia el banco de octubre.', responde: '41 de 46 movimientos calzan. Te dejo 5 para revisar.' },
   { nombre: 'Copilot', pide: '¿Cuánto IVA pago este mes?', responde: 'El F29 de octubre sale en $612.400.' },
-  { nombre: 'Perplexity', pide: '¿Qué proveedores pago esta semana?', responde: '3 pagos por $1.050.000; el más grande, Distribuidora Sur.' },
+  { nombre: 'Perplexity', pide: '¿Qué proveedores pago esta semana?', responde: '3 pagos por $1.050.000; el más grande, Tolka Logística.' },
 ];
 
 const TURNO = 3200;
@@ -65,7 +65,7 @@ export default function McpAnimado() {
             </motion.div>
           </motion.div>
         </AnimatePresence>
-        <div className="lp3-mcp__nota">Empresa de ejemplo.</div>
+        <div className="lp3-mcp__nota">Lumbre.</div>
       </div>
     </div>
   );

@@ -264,7 +264,7 @@ export function Kpi({ titulo, valor, detalle, alerta }) {
   return (
     <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', bgcolor: 'background.paper', p: 2 }}>
       <Typography sx={{ fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: 'text.secondary' }}>{titulo}</Typography>
-      <Typography sx={{ fontFamily: "'Sora', sans-serif", fontWeight: 600, fontSize: '1.45rem', mt: 0.25, ...NUM, color: alerta ? '#c8102e' : 'text.primary' }}>{valor}</Typography>
+      <Typography sx={{ fontFamily: "var(--af-titulos)", fontWeight: 600, fontSize: '1.45rem', mt: 0.25, ...NUM, color: alerta ? '#c8102e' : 'text.primary' }}>{valor}</Typography>
       {detalle && <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary' }}>{detalle}</Typography>}
     </Box>
   );

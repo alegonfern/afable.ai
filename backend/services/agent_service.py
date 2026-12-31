@@ -525,6 +525,13 @@ def _estado_base(name: str, args: dict) -> str:
         return 'Revisando compras y ventas…'
     if name == 'guia_libros_sii':
         return 'Preparando la guía…'
+    if name == 'dashboards':
+        if a.get('accion') == 'crear' and a.get('confirmado'):
+            n = len(a.get('indicadores') or [])
+            return f'Armando el dashboard con {n} indicadores…' if n else 'Armando el dashboard…'
+        if a.get('accion') == 'listar':
+            return 'Revisando los dashboards…'
+        return 'Actualizando el dashboard…' if a.get('confirmado') else 'Preparando el dashboard…'
     if name == 'conciliar_banco':
         accion = a.get('accion') or ''
         if accion == 'pendientes':

@@ -57,16 +57,40 @@ PLANES = [
         'max_usuarios': 0,
         'tokens_por_mes': 0,
     },
+    {
+        # Empresas fundadoras (19-11-2026, ver apps/payments/fundadores.py): 6 meses gratis y
+        # después 2 UF por un plan que vale 4 UF. Sin pasarela (se da a mano con
+        # `dar_fundador`) y nace inactivo: no se ofrece en la lista de planes.
+        'id': 'afable_fundador',
+        'name': 'Fundador',
+        'price_clp': 0,
+        'price_usd': 0,
+        'es_a_medida': True,
+        'max_agents': 15,
+        'max_integrations': 50,
+        'queries_per_month': 50_000,
+        # El cupo del plan más alto, porque es lo que vale: 4 UF.
+        'max_usuarios': 5,
+        'tokens_por_mes': 150_000_000,
+    },
 ]
+
+# Los planes que nacen inactivos: existen para darse a mano, no para elegirse.
+NACEN_INACTIVOS = {'afable_fundador'}
 
 
 class Command(BaseCommand):
     help = 'Crea o actualiza los planes de Afable con sus precios en CLP y USD.'
 
     def handle(self, *args, **options):
-        for datos in PLANES:
+        for fila in PLANES:
+            # Una copia: con `pop` sobre la lista misma, correrlo dos veces en el mismo proceso fallaba.
+            datos = dict(fila)
             plan_id = datos.pop('id')
-            plan, creado = Plan.objects.update_or_create(id=plan_id, defaults=datos)
+            plan, creado = Plan.objects.update_or_create(
+                id=plan_id, defaults=datos,
+                create_defaults={**datos, 'is_active': plan_id not in NACEN_INACTIVOS},
+            )
             self.stdout.write(
                 f'{"creado " if creado else "al día"} · {plan.name}: '
                 f'${plan.price_clp:,} CLP / US${plan.price_usd}'

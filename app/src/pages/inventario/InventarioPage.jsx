@@ -55,7 +55,7 @@ export default function InventarioPage() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minWidth: 0, width: '100%' }}>
       <PageHeader title={seccion.label} crumbs={[{ label: 'Inventario', to: '/app/inventario' }]} back="/app" backLabel="Inicio" />
-      <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', px: 3, py: 2.5, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', px: 3, pt: 2.5, pb: { xs: 2.5, sm: 9 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
         {!slug ? <Typography sx={{ m: 'auto', color: 'text.secondary' }}>Primero tiene que crear su empresa en Afable.</Typography> : contenido()}
       </Box>
     </Box>

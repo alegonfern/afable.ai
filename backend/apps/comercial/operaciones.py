@@ -462,6 +462,33 @@ def sincronizar_pago_facturas(pedido):
             v.save(update_fields=['marcado_pagado'])
 
 
+def abonado_por_factura(org, tipo, hasta=None):
+    """{id de documento: cuánto de esa factura ya está cubierto por los pagos de sus órdenes}, en
+    pesos y con IVA. Un pago parcial no marca la factura como pagada, pero sí baja lo que falta. Los
+    pagos de una orden cubren primero sus facturas ya pagadas y luego las más antiguas. `hasta`
+    (una fecha) cuenta solo los pagos hechos hasta ese día."""
+    pagos = PagoPedido.objects.filter(pedido__organization=org, pedido__tipo=tipo)
+    if hasta is not None:
+        pagos = pagos.filter(fecha__lte=hasta)
+    queda = {}
+    for pedido_id, monto in pagos.values_list('pedido_id', 'monto'):
+        queda[pedido_id] = queda.get(pedido_id, 0) + monto
+    abonos = {}
+    for v in (PedidoFactura.objects.filter(pedido_id__in=queda, monto__gt=0).select_related('documento')
+              .order_by('-documento__pagado', 'documento__fecha', 'documento_id')):
+        doc = v.documento
+        base = doc.monto_neto + doc.monto_exento
+        if base <= 0:
+            continue
+        # La parte de la factura que le toca a esta orden (una factura puede cubrir varias).
+        parte = round(Decimal(doc.monto_total) * v.monto / base)
+        cubre = min(queda[v.pedido_id], parte)
+        if cubre > 0:
+            abonos[doc.id] = abonos.get(doc.id, 0) + cubre
+            queda[v.pedido_id] -= cubre
+    return abonos
+
+
 # ── Reponer stock ─────────────────────────────────────────────────────────────
 
 def proveedor_de(producto):

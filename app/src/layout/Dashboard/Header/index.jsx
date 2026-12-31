@@ -60,20 +60,28 @@ const GROUP_ORDER = [
   { key: 'deepseek', label: 'DeepSeek' },
 ];
 
+// El aire alrededor del recuadro del contenido, en el computador.
+export const MARCO = 8;
+
 const AppBarStyled = styled(AppBar, { shouldForwardProp: (p) => p !== 'open' })(
   ({ theme, open }) => ({
     zIndex: theme.zIndex.drawer + 1,
     backgroundColor: theme.palette.background.default,
-    borderBottom: `1px solid ${theme.palette.divider}`,
+    // El borde de arriba del recuadro del contenido (30-12-2026); el resto lo dibuja Dashboard/index.jsx.
+    top: MARCO,
+    right: MARCO,
+    border: '1px solid var(--af-marco)',
+    borderBottomColor: theme.palette.divider,
+    borderRadius: '14px 14px 0 0',
     boxShadow: 'none',
     transition: theme.transitions.create(['width', 'margin'], {
       easing: theme.transitions.easing.sharp,
       duration: theme.transitions.duration.leavingScreen,
     }),
-    ...(!open && { width: `calc(100% - ${MINI_DRAWER_WIDTH}px)` }),
+    ...(!open && { width: `calc(100% - ${MINI_DRAWER_WIDTH + MARCO}px)` }),
     ...(open && {
       marginLeft: DRAWER_WIDTH,
-      width: `calc(100% - ${DRAWER_WIDTH}px)`,
+      width: `calc(100% - ${DRAWER_WIDTH + MARCO}px)`,
       transition: theme.transitions.create(['width', 'margin'], {
         easing: theme.transitions.easing.sharp,
         duration: theme.transitions.duration.enteringScreen,
@@ -166,6 +174,7 @@ export default function Header({ open, handleDrawerToggle }) {
       <IconButton
         color="inherit"
         onClick={handleDrawerToggle}
+        aria-label={open ? 'Colapsar el panel' : 'Expandir el panel'}
         edge="start"
         sx={{
           mr: { xs: 0.25, sm: 1 },

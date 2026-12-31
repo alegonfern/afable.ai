@@ -14,7 +14,7 @@ import { tonoEtapa } from '../../theme/tonos';
  * chip de la etapa del documento y el buscador de contactos (que deja crear uno nuevo).
  */
 
-export const SORA = "'Sora', sans-serif";
+export const SORA = "var(--af-titulos)";
 export const NUM = { fontVariantNumeric: 'tabular-nums' };
 const DECIMALES = { CLP: 0, USD: 2, UF: 4 };
 
@@ -35,7 +35,7 @@ export const aNumero = (v) => String(v ?? '').replace(/\./g, '').replace(',', '.
 export const fecha = (iso) => (iso ? iso.split('-').reverse().join('-') : '—');
 
 export function Tarjeta({ children, sx }) {
-  return <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', bgcolor: 'background.paper', ...sx }}>{children}</Box>;
+  return <Box sx={{ borderRadius: '18px', bgcolor: 'background.paper', boxShadow: 'var(--af-sombra)', ...sx }}>{children}</Box>;
 }
 
 export function Etiqueta({ children }) {

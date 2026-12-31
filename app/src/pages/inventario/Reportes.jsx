@@ -36,7 +36,7 @@ function Valorizacion({ slug }) {
         <>
           <Tarjeta sx={{ p: 2, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             <Box><Typography sx={{ fontSize: '0.74rem', color: 'text.secondary' }}>Valor al {fecha(datos.fecha)}</Typography>
-              <Typography sx={{ fontFamily: "'Sora', sans-serif", fontWeight: 600, fontSize: '1.4rem', ...NUM }}>{clp(datos.total)}</Typography></Box>
+              <Typography sx={{ fontFamily: "var(--af-titulos)", fontWeight: 600, fontSize: '1.4rem', ...NUM }}>{clp(datos.total)}</Typography></Box>
             {datos.por_familia.map((f) => (
               <Box key={f.familia || '—'}><Typography sx={{ fontSize: '0.74rem', color: 'text.secondary' }}>{f.familia || 'Sin familia'}</Typography>
                 <Typography sx={{ fontWeight: 600, ...NUM }}>{clp(f.valor)}</Typography></Box>

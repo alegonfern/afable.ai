@@ -18,6 +18,7 @@ import { AfableMark } from '../components/Logo';
 import { Entra } from '../components/Animado';
 import { api } from '../services/api';
 import TarjetasDelChat from '../components/TarjetasDelChat';
+import { Signo } from '../components/Signo';
 import IsotipoPensando from '../components/IsotipoPensando';
 import PasosDelChat from '../components/PasosDelChat';
 import { avisarRespuesta, pedirPermisoDeAvisos } from '../services/avisoRespuesta';
@@ -256,8 +257,8 @@ function MessageBubble({ msg, onReintentar, onRamificar, onEditar, onResponder, 
             {msg.autor.nombre}
           </Typography>
         )}
-        <Box sx={{ bgcolor: d ? '#232326' : '#f2f2f4', color: d ? '#e8e8ea' : '#1a1a1a',
-          px: 2, py: 1.1, borderRadius: '14px', fontSize: '0.9rem', lineHeight: 1.6 }}>
+        <Box sx={{ bgcolor: d ? '#232326' : '#f3f4f6', color: 'text.primary',
+          px: 2, py: 1.1, borderRadius: '16px', fontSize: '0.9375rem', lineHeight: 1.6 }}>
           {stripAttachment(msg.content)}
           <AttachmentBadge content={msg.content} />
         </Box>
@@ -278,7 +279,7 @@ function MessageBubble({ msg, onReintentar, onRamificar, onEditar, onResponder, 
         <TarjetasDelChat acciones={msg.acciones} onResponder={onResponder} animar={Boolean(msg.nuevo)} />
         {(cleanContent || msg.streaming) && (
         <Box sx={{ px: 0.25, py: 0.25,
-          fontSize: '0.9rem', color: theme.palette.text.primary }}>
+          fontSize: '0.9375rem', color: theme.palette.text.primary }}>
           {msg.streaming ? (
             <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
               <Typography sx={{ fontSize: '0.88rem', color: 'text.primary', lineHeight: 1.7 }}>
@@ -354,29 +355,35 @@ const SUGERENCIAS = [
   '¿Qué tengo que pagar esta semana?',
 ];
 
-function Bienvenida({ onPreguntar }) {
+// Como la portada de la landing (30-12-2026): el signo, el título y, debajo, la caja del chat.
+function Bienvenida() {
+  const d = useTheme().palette.mode === 'dark';
   return (
-    <Box sx={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end',
-      px: { xs: 2, sm: 3, md: 4 }, pb: 2, maxWidth: 780, mx: 'auto', width: '100%' }}>
-      <Entra>
-        <Typography sx={{ fontSize: { xs: '1.5rem', md: '1.85rem' }, fontWeight: 600, letterSpacing: '-0.03em', mb: 2 }}>
-          Pídale algo a <Box component="span" sx={{ fontStyle: 'italic', pr: '0.1em', background: 'var(--af-degradado)', WebkitBackgroundClip: 'text',
-            backgroundClip: 'text', color: 'transparent' }}>Afable</Box>
-        </Typography>
-      </Entra>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-        {SUGERENCIAS.map((texto, i) => (
-          <Entra key={texto} retraso={0.04 * i}>
-            <Box component="button" onClick={() => onPreguntar(texto)} sx={{
-              px: 1.75, py: 0.85, borderRadius: '999px', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.86rem',
-              color: 'text.secondary', bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider',
-              transition: 'all 0.12s', '&:hover': { color: 'text.primary', borderColor: 'var(--af-color)' },
-            }}>
-              {texto}
-            </Box>
-          </Entra>
-        ))}
-      </Box>
+    <Entra sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', px: 2, pb: 1.5 }}>
+      <Signo size={132} color={d ? '242,242,242' : '36,36,36'} />
+      <Typography component="h1" sx={{ fontFamily: 'var(--af-titulos)', fontSize: { xs: '1.9rem', md: '2.7rem' }, fontWeight: 700,
+        letterSpacing: '-0.01em', lineHeight: 1.05, mt: 3.5 }}>
+        Pídale algo a Afable
+      </Typography>
+    </Entra>
+  );
+}
+
+function Sugerencias({ onPreguntar }) {
+  return (
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 1, mt: 2.5 }}>
+      {SUGERENCIAS.map((texto, i) => (
+        <Entra key={texto} retraso={0.04 * i}>
+          <Box component="button" onClick={() => onPreguntar(texto)} sx={{
+            px: 1.75, py: 0.85, borderRadius: '12px', cursor: 'pointer', fontFamily: 'var(--af-titulos)', fontSize: '0.86rem',
+            color: 'text.secondary', bgcolor: 'background.paper', border: 0, boxShadow: 'var(--af-sombra)',
+            transition: 'color .15s, background-color .15s, transform .15s',
+            '&:hover': { color: 'text.primary', bgcolor: 'action.hover' }, '&:active': { transform: 'scale(.97)' },
+          }}>
+            {texto}
+          </Box>
+        </Entra>
+      ))}
     </Box>
   );
 }
@@ -760,6 +767,7 @@ export default function ChatPage() {
   }, [location.state, location.pathname, navigate, sendMessage]);
 
   const handleInputChange = (e) => setInput(e.target.value);
+  const vacio = messages.length === 0;
 
   const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
@@ -773,18 +781,22 @@ export default function ChatPage() {
 
   return (
     <Box sx={{ display: 'flex', height: '100%', overflow: 'hidden' }}>
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', flex: 1, minWidth: 0, bgcolor: 'background.default', overflow: 'hidden' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', flex: 1, minWidth: 0, bgcolor: 'background.default',
+      // Vacío, el conjunto va al centro; si la pantalla es baja, se desplaza en vez de cortarse.
+      overflow: vacio ? 'auto' : 'hidden', justifyContent: vacio ? 'safe center' : 'flex-start' }}>
 
       {/* Messages / Welcome */}
       <Box ref={messagesBoxRef} onScroll={handleScroll}
         // minHeight:0 para que este bloque SÍ pueda encogerse: sin eso, cuando
         // el compositor se expande con la vitrina, en vez de ceder espacio
         // empuja el compositor fuera de la pantalla.
-        sx={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', position: 'relative' }}>
-        {messages.length === 0 ? (
-          <Bienvenida onPreguntar={sendMessage} />
+        sx={{ flex: vacio ? '0 0 auto' : 1, minHeight: 0, overflowY: vacio ? 'visible' : 'auto', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+        {vacio ? (
+          <Bienvenida />
         ) : (
-          <Box sx={{ px: { xs: 2, sm: 3, md: 4 }, py: 3, maxWidth: 780, width: '100%', mx: 'auto' }}>
+          <Box sx={{ px: { xs: 2, sm: 3, md: 4 }, py: 3, maxWidth: 780, width: '100%', mx: 'auto',
+            // La conversación va en la letra de la landing.
+            fontFamily: 'var(--af-titulos)', '& .MuiTypography-root': { fontFamily: 'inherit' } }}>
             {messages.map((msg, idx) => (
               // Cada mensaje nuevo entra subiendo un poco (components/Animado).
               <Entra key={msg.id || idx}>
@@ -860,9 +872,9 @@ export default function ChatPage() {
         <Box sx={{
           position: 'relative',
           border: `1.5px solid ${loading ? 'color-mix(in srgb, var(--af-acento) 40%, transparent)' : theme.palette.divider}`,
-          borderRadius: '18px', bgcolor: d ? 'rgba(255,255,255,0.03)' : '#fff',
+          borderRadius: '20px', bgcolor: d ? 'rgba(255,255,255,0.03)' : '#fff',
           transition: 'border-color 0.2s', '&:focus-within': { borderColor: 'color-mix(in srgb, var(--af-acento) 50%, transparent)' },
-          boxShadow: d ? 'none' : '0 2px 12px rgba(0,0,0,0.06)',
+          boxShadow: d ? 'none' : '0 1px 2px rgba(15,35,75,0.05), 0 12px 32px -16px rgba(15,35,75,0.16)',
         }}>
           {(attachment || attaching) && (
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, px: 2, pt: 1.25 }}>
@@ -934,7 +946,8 @@ export default function ChatPage() {
           </Box>
 
         </Box>
-        <Typography sx={{ fontSize: '0.68rem', color: 'text.disabled', textAlign: 'center', mt: 1 }}>
+        {vacio && <Sugerencias onPreguntar={sendMessage} />}
+        <Typography sx={{ fontSize: '0.72rem', color: 'text.disabled', textAlign: 'center', mt: vacio ? 2.5 : 1 }}>
           Afable responde con datos reales de sus sistemas. Compruebe con la fuente lo que sea crítico.
         </Typography>
       </Box>

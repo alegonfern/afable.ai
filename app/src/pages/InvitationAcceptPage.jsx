@@ -8,7 +8,7 @@ import { authService } from '../services/auth';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { Logo } from '../components/Logo';
 
-const DISPLAY = `'Sora', 'Inter', sans-serif`;
+const DISPLAY = `var(--af-titulos)`;
 
 /**
  * Aceptar una invitacion a un Workspace.

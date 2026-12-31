@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     'apps.dte',
     # Conectores con servicios externos (HubSpot, SII · Libros contables…) (27-10-2026).
     'apps.conectores',
+    # Dashboards con indicadores del catálogo, creados desde el chat (19-11-2026).
+    'apps.tableros',
 ]
 
 MIDDLEWARE = [

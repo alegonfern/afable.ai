@@ -206,11 +206,13 @@ class ContactoView(_Base):
         roles = []
         for r in c.roles.select_related('categoria'):
             docs = DocumentoTributario.objects.filter(contraparte=r)
+            abonos = op.abonado_por_factura(request.empresa, VENTA if r.libro == 'ventas' else COMPRA)
             roles.append({'id': r.id, 'libro': r.libro, 'plazo_dias': r.plazo_dias, 'plazo_por_defecto': r.plazo,
                           'regla_activa': r.regla_activa, 'categoria': r.categoria_id,
                           'categoria_nombre': r.categoria.nombre if r.categoria else None,
                           'documentos': docs.count(),
-                          'pendiente': sum(x.signo * x.monto_total for x in docs.filter(pagado=False))})
+                          'pendiente': sum(x.signo * x.monto_total - abonos.get(x.id, 0)
+                                           for x in docs.filter(pagado=False))})
         pedidos = [{'id': p.id, 'numero': p.numero, 'tipo': p.tipo, 'fecha': p.fecha.isoformat(),
                     'etapa': facturacion.etapa(p), 'total': _num(p.total), 'moneda': p.moneda}
                    for p in c.pedidos.order_by('-fecha')[:20]]
@@ -516,9 +518,42 @@ def _pedido(p, cfg, detalle=False):
             'editable': op.editable(p), 'emision_disponible': emision.disponible(p.organization),
             # Lo que se puede facturar de cada forma, para el menú "Emitir factura".
             'facturable': emision.opciones(p) if p.tipo == VENTA and p.estado == Pedido.CONFIRMADO else None,
-            'con_inventario': cfg.con_inventario,
+            'con_inventario': cfg.con_inventario, 'historial': _historial(p),
         })
     return datos
+
+
+def _historial(p):
+    """Lo que pasó con el documento, de lo más nuevo a lo más antiguo. Solo hechos guardados: donde no
+    se registra la persona (enviar, confirmar), va sin nombre. `afable`: lo hizo solo Afable."""
+    venta = p.tipo == VENTA
+    hechos = []
+
+    def hecho(cuando, tipo, texto, usuario=None, afable=False):
+        if cuando:
+            hechos.append({'cuando': cuando.isoformat(), 'tipo': tipo, 'texto': texto, 'afable': afable,
+                           'quien': (usuario.get_full_name() or usuario.email) if usuario else None})
+
+    sola = p.origen == 'reposicion'
+    hecho(p.creado_en, 'creado', 'Creada para reponer stock' if sola else 'Creada',
+          None if sola else p.creado_por, sola)
+    hecho(p.enviado_en, 'enviado', 'Enviada al cliente' if venta else 'Enviada al proveedor')
+    hecho(p.recordado_en, 'enviado', 'Seguimiento enviado por correo al cliente', afable=True)
+    if p.estado == Pedido.CONFIRMADO:
+        hecho(p.confirmado_en, 'confirmado', f'Confirmada como orden de {"venta" if venta else "compra"}')
+    for e in p.entregas.select_related('creado_por'):
+        nombre = 'Devolución' if e.tipo == Entrega.DEVOLUCION else 'Entrega' if venta else 'Recepción'
+        anulada = ' (anulada)' if e.estado == Entrega.ANULADA else ''
+        hecho(e.creado_en, 'entrega', f'{nombre} {e.numero}{anulada}', e.creado_por)
+    for v in p.facturas.select_related('documento', 'creado_por'):
+        doc = 'Nota de crédito' if v.documento.tipo_documento == '61' else 'Factura'
+        sola = v.origen == 'auto'
+        verbo = 'emitida' if v.documento.emitido_en_afable else 'vinculada'
+        hecho(v.creado_en, 'factura', f'{doc} {v.documento.folio} {verbo}', None if sola else v.creado_por, sola)
+    for x in p.pagos.select_related('creado_por'):
+        monto = f'{x.monto:,}'.replace(',', '.')
+        hecho(x.creado_en, 'pago', f'{"Cobro" if venta else "Pago"} de ${monto}', x.creado_por)
+    return sorted(hechos, key=lambda h: h['cuando'], reverse=True)
 
 
 def _entrega(x, guias=False):

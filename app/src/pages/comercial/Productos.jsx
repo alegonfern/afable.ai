@@ -186,7 +186,7 @@ export default function Productos({ slug, esEditor, conInventario }) {
           {q ? 'Nada coincide con la búsqueda.' : 'Todavía no hay productos. Créelos aquí, impórtelos desde Excel o escríbalos directo en una cotización.'}
         </Typography>
       ) : (
-        <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '12px', overflow: 'auto', bgcolor: 'background.paper' }}>
+        <Box sx={{ borderRadius: '16px', overflow: 'auto', bgcolor: 'background.paper', boxShadow: 'var(--af-sombra)' }}>
           <Table size="small" sx={{ '& td, & th': { fontSize: '0.84rem', borderColor: 'divider', whiteSpace: 'nowrap' } }}>
             <TableHead>
               <TableRow sx={{ '& th': { color: 'text.secondary', fontWeight: 500, bgcolor: 'action.hover' } }}>

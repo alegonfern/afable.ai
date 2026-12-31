@@ -4,7 +4,7 @@ import Cookies from 'js-cookie';
 import { Box, Typography } from '@mui/material';
 import { useReducedMotion } from 'framer-motion';
 import {
-  ArrowRight, Boxes, Calculator, Check, Download, FileText, PackageOpen, ShoppingCart, Wallet,
+  ArrowRight, Boxes, Calculator, Check, Download, FileText, LayoutDashboard, PackageOpen, ShoppingCart, Wallet,
 } from 'lucide-react';
 import { EASE, MotionBox } from './Animado';
 import { useWorkspace } from '../context/WorkspaceContext';
@@ -27,19 +27,19 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8001/api/v1';
 
 const ICONOS = {
   ventas: ShoppingCart, compras: PackageOpen, inventario: Boxes, contabilidad: Calculator, finanzas: Wallet,
+  dashboards: LayoutDashboard,
 };
 
 const sxTarjeta = {
-  border: '1px solid', borderColor: 'divider', borderRadius: '14px', bgcolor: 'background.paper',
-  overflow: 'hidden', boxShadow: '0 1px 2px rgba(4, 23, 43, 0.04), 0 12px 32px -18px rgba(4, 23, 43, 0.18)',
+  borderRadius: '18px', bgcolor: 'background.paper', overflow: 'hidden', boxShadow: 'var(--af-sombra)',
 };
 
 function Cabeza({ t }) {
   const Icono = ICONOS[t.modulo] || ShoppingCart;
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 2, pt: 1.75, pb: 1.25 }}>
-      <Box sx={{ width: 30, height: 30, borderRadius: '9px', flexShrink: 0, display: 'flex', alignItems: 'center',
-        justifyContent: 'center', bgcolor: tonoModulo(t.modulo).suave, color: tonoModulo(t.modulo).color }}>
+      <Box sx={{ width: 34, height: 34, borderRadius: '10px', flexShrink: 0, display: 'flex', alignItems: 'center',
+        justifyContent: 'center', boxShadow: 'var(--af-sombra)', color: tonoModulo(t.modulo).color }}>
         <Icono size={15} />
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -122,34 +122,83 @@ function Documento({ t }) {
   );
 }
 
+/*
+ * El monto que se confirma, para mostrarlo en grande. El servidor lo manda dentro del texto, así que solo se
+ * destaca cuando no hay duda de cuál es: el total con IVA, lo que se cobra o paga, o el único monto que hay.
+ * Una diferencia no es lo que se confirma: con ella no se destaca nada.
+ */
+const PESOS = '(\\$\\d{1,3}(?:\\.\\d{3})*)';
+export function montoPrincipal(texto = '') {
+  if (/diferencia/i.test(texto)) return null;
+  const total = texto.match(new RegExp(`IVA = ${PESOS}`)) || texto.match(new RegExp(`Registrar el (?:cobro|pago) de ${PESOS}`));
+  if (total) return total[1];
+  const todos = texto.match(new RegExp(PESOS, 'g')) || [];
+  return todos.length === 1 ? (texto.match(new RegExp(` por ${PESOS}`)) || [])[1] || null : null;
+}
+
+const sxBoton = {
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 0.6, height: 38, px: 2, borderRadius: '12px',
+  cursor: 'pointer', fontFamily: 'var(--af-titulos)', fontSize: '0.86rem', fontWeight: 500, border: '1px solid',
+  transition: 'background-color .25s, color .25s, border-color .25s, transform .15s, opacity .2s',
+  '&:active:not(:disabled)': { transform: 'scale(.97)' }, '&:disabled': { cursor: 'default' },
+};
+
 function Confirmar({ t, onResponder }) {
   const [respuesta, setRespuesta] = useState(null);
+  const reducido = useReducedMotion();
   const activa = Boolean(onResponder) && !respuesta;
-  const responder = (si) => {
-    setRespuesta(si ? 'si' : 'no');
-    onResponder(si ? 'Sí, confirmo.' : 'No, déjelo así.');
+  const monto = montoPrincipal(t.texto);
+  const si = respuesta === 'si';
+  const responder = (afirma) => {
+    setRespuesta(afirma ? 'si' : 'no');
+    onResponder(afirma ? 'Sí, confirmo.' : 'No, déjelo así.');
   };
   return (
     <>
       <Cabeza t={t} />
-      <Typography sx={{ px: 2, pb: 1.5, fontSize: '0.86rem', lineHeight: 1.6 }}>{t.texto}</Typography>
-      <Box sx={{ display: 'flex', gap: 1, px: 2, pb: 1.75 }}>
+      {monto && (
+        <Typography sx={{ px: 2.25, fontSize: '1.9rem', fontWeight: 700, lineHeight: 1.15, letterSpacing: '-0.01em',
+          fontVariantNumeric: 'tabular-nums' }}>{monto}</Typography>
+      )}
+      <Typography sx={{ px: 2.25, pt: monto ? 0.5 : 0, pb: 2, fontSize: '0.9rem', lineHeight: 1.55, color: 'text.secondary' }}>{t.texto}</Typography>
+      {/* Lo que se va a crear, uno por línea (los indicadores de un dashboard, 19-11-2026). */}
+      {t.items?.length > 0 && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, px: 2.25, pb: 2 }}>
+          {t.items.map((x) => (
+            <Box key={x} component="span" sx={{ px: 1, py: 0.35, borderRadius: '8px', fontSize: '0.76rem',
+              border: '1px solid', borderColor: 'divider', color: 'text.secondary' }}>{x}</Box>
+          ))}
+        </Box>
+      )}
+      <Box sx={{ display: 'flex', gap: 1, px: 2.25, pb: 2.25 }}>
         <Box component="button" disabled={!activa} onClick={() => responder(true)} sx={{
-          display: 'inline-flex', alignItems: 'center', gap: 0.6, px: 1.75, py: 0.8, borderRadius: '10px', cursor: 'pointer',
-          fontFamily: 'inherit', fontSize: '0.82rem', fontWeight: 500, border: '1px solid var(--af-acento)',
-          bgcolor: 'var(--af-acento)', color: 'var(--af-sobre-acento)', '&:hover:not(:disabled)': { bgcolor: 'var(--af-acento-hover)' },
-          '&:disabled': { cursor: 'default', opacity: respuesta === 'si' ? 1 : 0.4 },
+          ...sxBoton,
+          // Al confirmar el botón se hunde y queda en verde con su ✓, como en la landing.
+          ...(si ? {
+            borderColor: 'transparent', bgcolor: 'rgba(15, 157, 107, 0.12)', color: 'success.dark',
+            animation: reducido ? 'none' : 'afConfirma .4s ease',
+            '@keyframes afConfirma': { '0%': { transform: 'scale(1)' }, '35%': { transform: 'scale(.94)' }, '70%': { transform: 'scale(1.03)' }, '100%': { transform: 'scale(1)' } },
+          } : {
+            borderColor: 'var(--af-acento)', bgcolor: 'var(--af-acento)', color: 'var(--af-sobre-acento)',
+            '&:hover:not(:disabled)': { bgcolor: 'var(--af-acento-hover)' }, opacity: activa ? 1 : 0.4,
+          }),
         }}>
-          {respuesta === 'si' && <Check size={14} />} Confirmar
+          {si && (
+            <MotionBox component="span" sx={{ display: 'inline-flex' }} initial={reducido ? false : { scale: 0, rotate: -30 }}
+              animate={{ scale: 1, rotate: 0 }} transition={{ duration: 0.35, ease: EASE, delay: 0.1 }}>
+              <Check size={15} strokeWidth={2.5} />
+            </MotionBox>
+          )}
+          {si ? 'Confirmado' : t.boton || 'Confirmar'}
         </Box>
-        <Box component="button" disabled={!activa} onClick={() => responder(false)} sx={{
-          px: 1.75, py: 0.8, borderRadius: '10px', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.82rem',
-          border: '1px solid', borderColor: 'divider', bgcolor: 'transparent', color: 'text.primary',
-          '&:hover:not(:disabled)': { bgcolor: 'action.hover' },
-          '&:disabled': { cursor: 'default', opacity: respuesta === 'no' ? 1 : 0.4 },
-        }}>
-          Cancelar
-        </Box>
+        {!si && (
+          <Box component="button" disabled={!activa} onClick={() => responder(false)} sx={{
+            ...sxBoton, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.primary',
+            '&:hover:not(:disabled)': { bgcolor: 'action.hover' }, opacity: activa || respuesta === 'no' ? 1 : 0.4,
+          }}>
+            Cancelar
+          </Box>
+        )}
       </Box>
     </>
   );

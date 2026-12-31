@@ -10,7 +10,7 @@ import SesionTareas from './SesionTareas';
 import SesionArchivos from './SesionArchivos';
 import SesionAjustes from './SesionAjustes';
 
-const DISPLAY = `'Sora', 'Inter', sans-serif`;
+const DISPLAY = `var(--af-titulos)`;
 
 // Las pestañas van en icono y solo la activa muestra su etiqueta — el mismo patrón
 // que el conmutador de modos de la barra lateral.

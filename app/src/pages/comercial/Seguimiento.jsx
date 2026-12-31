@@ -26,7 +26,7 @@ export function Entregas({ slug, tipo, modulo }) {
     );
   }
   return (
-    <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '12px', overflow: 'auto', bgcolor: 'background.paper' }}>
+    <Box sx={{ borderRadius: '16px', overflow: 'auto', bgcolor: 'background.paper', boxShadow: 'var(--af-sombra)' }}>
       <Table size="small" sx={{ '& td, & th': { fontSize: '0.84rem', borderColor: 'divider' } }}>
         <TableHead>
           <TableRow sx={{ '& th': { color: 'text.secondary', fontWeight: 500, bgcolor: 'action.hover', whiteSpace: 'nowrap' } }}>
@@ -69,7 +69,7 @@ export function PorFacturar({ slug, tipo, modulo }) {
       {datos.pedidos.length === 0 ? (
         <Typography sx={{ textAlign: 'center', py: 8, color: 'text.secondary', fontSize: '0.9rem' }}>Nada pendiente: todo lo confirmado tiene su factura.</Typography>
       ) : (
-        <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '12px', overflow: 'auto', bgcolor: 'background.paper' }}>
+        <Box sx={{ borderRadius: '16px', overflow: 'auto', bgcolor: 'background.paper', boxShadow: 'var(--af-sombra)' }}>
           <Table size="small" sx={{ '& td, & th': { fontSize: '0.84rem', borderColor: 'divider', whiteSpace: 'nowrap' } }}>
             <TableHead>
               <TableRow sx={{ '& th': { color: 'text.secondary', fontWeight: 500, bgcolor: 'action.hover' } }}>
@@ -128,7 +128,7 @@ export function Embudo({ slug, tipo, modulo }) {
           <Box onClick={() => navigate(`/app/${modulo}/${ruta}`)}>
             <Etiqueta>{t}</Etiqueta>
             <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mt: 0.5 }}>
-              <Typography sx={{ fontFamily: SORA, fontWeight: 600, fontSize: '1.5rem', ...NUM }}>{monto}</Typography>
+              <Typography sx={{ fontFamily: SORA, fontWeight: 700, fontSize: '2rem', lineHeight: 1.2, ...NUM }}>{monto}</Typography>
               <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>· {n}</Typography>
             </Box>
             <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', mt: 0.25 }}>{d}</Typography>

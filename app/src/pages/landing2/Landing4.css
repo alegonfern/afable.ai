@@ -1,0 +1,40 @@
+/* Landing de prueba (19-11-2026): la pantalla de Afable del hero va sobre el blanco de la página, sin
+   video ni fondo, con una sombra que la levanta. */
+.lp4 .hm > .hm-marco { background: transparent; }
+.lp4 .hm > .hm-marco .hm-fondo { display: none; }
+.lp4 .hm > .hm-marco .va {
+  box-shadow: rgba(11, 11, 15, 0.06) 0 0 0 1px, rgba(11, 11, 15, 0.08) 0 12px 24px -8px,
+    rgba(11, 11, 15, 0.18) 0 40px 80px -24px;
+}
+
+/* Lo destacado de los títulos (19-11-2026): sin cursiva, en un gris sobrio. Sobre fondo claro, gris
+   medio; sobre fondo oscuro (MCP y el cierre del pie), blanco atenuado. */
+.lp.lp2.lp4 .lp-degradado,
+.lp.lp2.lp4 .lp-h2 em {
+  font-style: normal; padding-right: 0;
+  background: none; -webkit-background-clip: border-box; background-clip: border-box;
+  color: #6b6b6b; -webkit-text-fill-color: currentColor;
+}
+.lp.lp2.lp4 .lp-oscuro .lp-degradado,
+.lp.lp2.lp4 .lp-oscuro .lp-h2 em,
+.lp.lp2.lp4 .lp2-pie .lp-degradado { color: rgba(255, 255, 255, 0.55); }
+
+/* Seguridad (19-11-2026). */
+.lp4-seguridad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+.lp4-seguridad__item { padding: 24px; border: 1px solid var(--borde, rgba(11, 11, 15, 0.1)); border-radius: 16px; background: #fff; }
+.lp4-seguridad__item svg { color: var(--texto); }
+.lp4-seguridad__item h3 { margin: 14px 0 8px; font-size: 17px; font-weight: 600; color: var(--texto); }
+.lp4-seguridad__item p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+.lp4-seguridad__mas { margin-top: 24px; padding-left: 0; }
+@media (max-width: 1024px) { .lp4-seguridad { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .lp4-seguridad { grid-template-columns: 1fr; } }
+
+/* Con tu ERP (19-11-2026): una franja en vez de las tres formas de uso. */
+.lp.lp2.lp4 .lp4-erp { padding-top: 0; }
+.lp4-erp__franja {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  padding: 28px 32px; border: 1px solid var(--borde, rgba(11, 11, 15, 0.1)); border-radius: 16px; background: #f6f6f4;
+}
+.lp4-erp__franja p { margin: 0; font-size: 20px; line-height: 1.4; color: var(--texto-2); }
+.lp4-erp__franja b { color: var(--texto); font-weight: 600; }
+@media (max-width: 600px) { .lp4-erp__franja { padding: 24px 20px; } .lp4-erp__franja p { font-size: 18px; } }

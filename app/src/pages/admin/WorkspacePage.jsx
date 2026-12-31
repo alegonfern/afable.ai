@@ -17,7 +17,7 @@ const POLITICAS = [
   { value: 'admins', label: 'Solo administradores' },
 ];
 
-const DISPLAY = `'Sora', 'Inter', sans-serif`;
+const DISPLAY = `var(--af-titulos)`;
 
 /**
  * Los ajustes de LA EMPRESA: su nombre, rubro, RUT, logo y quién puede crear agentes.

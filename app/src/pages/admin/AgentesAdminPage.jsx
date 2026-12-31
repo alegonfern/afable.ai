@@ -7,7 +7,7 @@ import { api } from '../../services/api';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import HabilidadesTab from './HabilidadesTab';
 
-const DISPLAY = `'Sora', 'Inter', sans-serif`;
+const DISPLAY = `var(--af-titulos)`;
 
 /**
  * Admin › Agentes.

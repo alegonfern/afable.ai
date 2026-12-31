@@ -390,6 +390,53 @@ class PagosTests(_Base):
         doc.refresh_from_db()
         self.assertFalse(doc.pagado)
 
+    def test_un_cobro_parcial_baja_lo_que_falta_en_finanzas(self):
+        from apps.finanzas import tesoreria
+        ov = self._cotizacion()                                       # 95.200 con IVA, en dos facturas
+        self._accion(ov['id'], 'confirmar')
+        orden, hoy = Pedido.objects.get(pk=ov['id']), timezone.localdate()
+        a = self._factura('ventas', self.cliente, 30000, folio='1', fecha=hoy - timedelta(days=5))   # 35.700
+        b = self._factura('ventas', self.cliente, 50000, folio='2')                                 # 59.500
+        for doc in (a, b):
+            facturacion.vincular(orden, doc)
+        faltan = lambda: {f['folio']: f['monto'] for f in tesoreria.cuentas(self.org, 'cobrar')['documentos']}
+        self.assertEqual(faltan(), {'1': 35700, '2': 59500})
+        op.registrar_pago(orden, 20000)
+        self.assertEqual(faltan(), {'1': 15700, '2': 59500})
+        op.registrar_pago(orden, 25000)                               # cubre la primera y parte de la otra
+        self.assertEqual(faltan(), {'2': 50200})
+        r = tesoreria.cuentas(self.org, 'cobrar')
+        self.assertEqual((r['total'], r['documentos'][0]['abonado']), (50200, 9300))
+        self.assertEqual(tesoreria.caja(self.org)['entradas_esperadas'], 50200)
+        op.registrar_pago(orden, 50200)
+        self.assertEqual(faltan(), {})
+
+    def test_un_pago_parcial_al_proveedor_baja_lo_por_pagar(self):
+        from apps.finanzas import tesoreria
+        oc = self._cotizacion(COMPRA)
+        self._accion(oc['id'], 'confirmar')
+        orden = Pedido.objects.get(pk=oc['id'])
+        doc = self._factura('compras', self.proveedor, int(orden.base_clp))
+        facturacion.vincular(orden, doc)
+        op.registrar_pago(orden, 10000)
+        self.assertEqual(tesoreria.cuentas(self.org, 'pagar')['total'], doc.monto_total - 10000)
+        self.assertEqual(tesoreria.cuentas(self.org, 'cobrar')['total'], 0)
+
+    def test_el_historial_cuenta_lo_que_paso(self):
+        p = self._cotizacion()
+        self._accion(p['id'], 'enviar')
+        self._accion(p['id'], 'confirmar')
+        orden = Pedido.objects.get(pk=p['id'])
+        op.registrar_entrega(orden, {}, usuario=self.editor)
+        h = self.client.get(f"{self.base}/pedidos/{p['id']}/").data['historial']
+        self.assertEqual([x['tipo'] for x in h], ['entrega', 'confirmado', 'enviado', 'creado'])
+        self.assertEqual(h[0]['quien'], self.editor.email)
+        self.assertIsNone(h[1]['quien'])               # quién confirmó no se guarda: no se inventa
+        Pedido.objects.filter(pk=p['id']).update(origen='reposicion')
+        h = self.client.get(f"{self.base}/pedidos/{p['id']}/").data['historial']
+        self.assertTrue(h[-1]['afable'])
+        self.assertNotIn('historial', self.client.get(f'{self.base}/pedidos/?tipo=venta').data[0])
+
     def test_la_cotizacion_no_se_cobra(self):
         ov = self._cotizacion()
         r = self.client.post(f'{self.base}/pedidos/{ov["id"]}/pagos/', {'monto': 1000}, format='json')

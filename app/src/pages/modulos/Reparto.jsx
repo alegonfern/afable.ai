@@ -43,7 +43,7 @@ export default function Reparto({ doc, proyectos, onCerrar, onGuardar }) {
 
   return (
     <Dialog open onClose={onCerrar} maxWidth="xs" fullWidth>
-      <DialogTitle sx={{ fontFamily: "'Sora', sans-serif", fontWeight: 600, pb: 0.5 }}>Repartir entre proyectos</DialogTitle>
+      <DialogTitle sx={{ fontFamily: "var(--af-titulos)", fontWeight: 600, pb: 0.5 }}>Repartir entre proyectos</DialogTitle>
       <DialogContent>
         <Typography sx={{ fontSize: '0.84rem', color: 'text.secondary', mb: 2 }}>
           {doc.razon_social} · folio {doc.folio} · {clp(base)} sin IVA

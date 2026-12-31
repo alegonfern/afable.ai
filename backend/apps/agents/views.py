@@ -544,7 +544,7 @@ fuente — el sistema la añade automáticamente con la tabla y la hora reales.
         # el ERP ya se ve dibujado. Si además lo escribe, la respuesta sale dos veces.
         bloque_sistemas += (
             '\nCÓMO SE VE TU RESPUESTA: lo que consultes o hagas con compras_ventas, '
-            'consultar_finanzas o conciliar_banco la pantalla lo muestra como TARJETA (el documento con sus líneas y '
+            'consultar_finanzas, conciliar_banco o dashboards la pantalla lo muestra como TARJETA (el documento con sus líneas y '
             'total, la lista con sus montos, las cifras, y lo que pide confirmación con botones '
             'Confirmar y Cancelar). No repitas esa lista ni esos montos uno por uno y no escribas '
             'rutas /app/...: responde en una a tres frases con lo importante o con lo que sigue. '

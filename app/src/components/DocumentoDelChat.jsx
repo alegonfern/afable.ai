@@ -24,7 +24,7 @@ import { toast } from 'react-toastify';
 import { api } from '../services/api';
 import VistaDelArchivo from '../pages/archivos/VistaDelArchivo';
 
-const DISPLAY = `'Sora', 'Inter', sans-serif`;
+const DISPLAY = `var(--af-titulos)`;
 
 const VERBO = {
   creado: 'Creado',

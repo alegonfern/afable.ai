@@ -154,7 +154,7 @@ export function PanelLateral() {
           </Box>
         )}
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography sx={{ fontFamily: "'Sora', sans-serif", fontWeight: 600, fontSize: '0.95rem' }}>{titulo}</Typography>
+          <Typography sx={{ fontFamily: "var(--af-titulos)", fontWeight: 600, fontSize: '0.95rem' }}>{titulo}</Typography>
           {ctx.abierto === 'chat' && ctx.pantalla && (
             <Typography noWrap sx={{ fontSize: '0.74rem', color: 'text.secondary' }}>Viendo: {ctx.pantalla}</Typography>
           )}

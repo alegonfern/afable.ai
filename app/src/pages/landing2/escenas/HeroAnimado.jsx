@@ -137,7 +137,7 @@ export function BarraLateral({ abierto: elAbierto = 'Contabilidad', secciones = 
           </div>
         );
       })}
-      <div className="hx-lado__cuenta"><i>C</i> Cuenta de ejemplo</div>
+      <div className="hx-lado__cuenta"><i>L</i> Lumbre</div>
     </div>
   );
 }

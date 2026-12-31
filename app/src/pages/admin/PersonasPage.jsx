@@ -19,7 +19,7 @@ const ROLES = [
 
 const etiquetaRol = (valor) => (ROLES.find((r) => r.value === valor) || {}).label || valor;
 
-const DISPLAY = `'Sora', 'Inter', sans-serif`;
+const DISPLAY = `var(--af-titulos)`;
 
 export default function PersonasPage({ embebido = false }) {
   const theme = useTheme();

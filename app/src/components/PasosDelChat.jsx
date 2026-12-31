@@ -26,10 +26,11 @@ export default function PasosDelChat({ pasos, trabajando = false }) {
   const [agenteActual] = partir(pasos[pasos.length - 1]);
   const agentes = [...new Set(pasos.map((p) => partir(p)[0]).filter(Boolean))];
   return (
-    <Box sx={{ mb: 1.25, maxWidth: 520, border: '1px solid', borderColor: 'divider', borderRadius: '12px',
-      bgcolor: 'background.paper', overflow: 'hidden' }}>
+    // Trabajando es una tarjeta; terminada, una línea que se despliega.
+    <Box sx={{ mb: 1, maxWidth: 520, overflow: 'hidden', borderRadius: '14px',
+      ...(trabajando ? { border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' } : { mx: -1 }) }}>
       <Box component={trabajando ? 'div' : 'button'} onClick={trabajando ? undefined : () => setAbierto((a) => !a)} sx={{
-        display: 'flex', alignItems: 'center', gap: 1, width: '100%', px: 1.5, py: 1, border: 0, bgcolor: 'transparent',
+        display: 'flex', alignItems: 'center', gap: 1, width: trabajando ? '100%' : 'auto', px: trabajando ? 1.5 : 1, py: trabajando ? 1 : 0.5, border: 0, borderRadius: '8px', bgcolor: 'transparent',
         fontFamily: 'inherit', textAlign: 'left', cursor: trabajando ? 'default' : 'pointer',
         '&:hover': trabajando ? {} : { bgcolor: 'action.hover' },
       }}>

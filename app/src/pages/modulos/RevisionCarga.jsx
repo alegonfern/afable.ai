@@ -157,7 +157,7 @@ export default function RevisionCarga({ carga: inicial, slug, categorias, proyec
       {/* Encabezado */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 3, py: 2, borderBottom: borde }}>
         <Chip icon={<FileText size={13} />} label="SII" size="small" sx={{ bgcolor: TONOS.malva.suave, color: TONOS.malva.color, fontWeight: 600 }} />
-        <Typography sx={{ fontFamily: "'Sora', sans-serif", fontWeight: 600, fontSize: '1.1rem' }}>Revisar antes de importar</Typography>
+        <Typography sx={{ fontFamily: "var(--af-titulos)", fontWeight: 600, fontSize: '1.1rem' }}>Revisar antes de importar</Typography>
         <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>{LIBRO[carga.libro]} · {carga.nombre_archivo}</Typography>
       </Box>
 
@@ -171,7 +171,7 @@ export default function RevisionCarga({ carga: inicial, slug, categorias, proyec
           ['Ya estaban · no se tocan', carga.ya_estaban.length],
         ].map(([t, v], i) => (
           <Box key={t} sx={{ py: 1.5, textAlign: 'center', borderLeft: i ? borde : 'none' }}>
-            <Typography sx={{ fontFamily: "'Sora', sans-serif", fontWeight: 600, fontSize: '1.25rem', color: i === 4 ? 'text.secondary' : 'text.primary' }}>{v}</Typography>
+            <Typography sx={{ fontFamily: "var(--af-titulos)", fontWeight: 600, fontSize: '1.25rem', color: i === 4 ? 'text.secondary' : 'text.primary' }}>{v}</Typography>
             <Typography sx={{ fontSize: '0.72rem', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'text.secondary' }}>{t}</Typography>
           </Box>
         ))}

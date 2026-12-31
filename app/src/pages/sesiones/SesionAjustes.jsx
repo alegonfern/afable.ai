@@ -7,7 +7,7 @@ import { Archive, Globe, Lock, Trash2, UserPlus } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { api } from '../../services/api';
 
-const DISPLAY = `'Sora', 'Inter', sans-serif`;
+const DISPLAY = `var(--af-titulos)`;
 
 const Etiqueta = ({ children }) => (
   <Typography sx={{

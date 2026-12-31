@@ -22,11 +22,11 @@ const fechaLarga = (iso) => {
   const [a, m, d] = iso.split('-').map(Number);
   return `${d} de ${MESES_LARGO[m - 1].toLowerCase()} de ${a}`;
 };
-const SORA = "'Sora', sans-serif";
+const SORA = "var(--af-titulos)";
 const MONO = { fontVariantNumeric: 'tabular-nums' };
 
 function Tarjeta({ children, sx }) {
-  return <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: '14px', bgcolor: 'background.paper', ...sx }}>{children}</Box>;
+  return <Box sx={{ borderRadius: '18px', bgcolor: 'background.paper', boxShadow: 'var(--af-sombra)', ...sx }}>{children}</Box>;
 }
 
 function Etiqueta({ children }) {

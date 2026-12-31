@@ -47,6 +47,8 @@ urlpatterns = [
         path('workspaces/', include('apps.dte.urls')),
         # Conectores: /workspaces/<slug>/conectores/...
         path('workspaces/', include('apps.conectores.urls')),
+        # Dashboards: /workspaces/<slug>/dashboards/...
+        path('workspaces/', include('apps.tableros.urls')),
         # La casilla de intercambio de Afable: el proveedor de correo entrante reenvía aquí cada correo.
         path('dte/correo-entrante/<str:secreto>/', CorreoEntranteView.as_view(), name='dte-correo-entrante'),
         path('invitations/', include('apps.workspaces.invitation_urls')),
