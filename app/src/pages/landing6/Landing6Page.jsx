@@ -489,7 +489,7 @@ export default function Landing6Page() {
       </footer>
 
       <a href="#agendar" className={`c6-flotante${botonEnPie ? ' is-claro' : ''}`} aria-label="Agendar una demo">
-        <Signo size={26} solido color={botonEnPie ? '36,36,36' : '255,255,255'} />
+        <Signo size={26} solido conScroll color={botonEnPie ? '36,36,36' : '255,255,255'} />
       </a>
     </div>
     </>

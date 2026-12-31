@@ -7,6 +7,7 @@ const entre = (v, a, b) => Math.min(b, Math.max(a, v));
  * El signo de Afable en movimiento: el asterisco del logo (cuatro barras de 72 × 430) que gira. En
  * grande está hecho de puntos, iluminados desde arriba a la derecha y con una onda que los recorre;
  * en chico (`solido`) son las barras llenas, para que se lea. Lo usan la landing y la app.
+ * Con `conScroll` no gira solo: sigue la página, una vuelta cada 800 px, y vuelve al subir.
  */
 const BARRA = 72 / 430;
 const enAsterisco = (x, y) => [0, 1, 2, 3].some((k) => {
@@ -16,7 +17,7 @@ const enAsterisco = (x, y) => [0, 1, 2, 3].some((k) => {
   return Math.abs(u) <= BARRA && Math.abs(v) <= 1;
 });
 
-export function Signo({ size = 200, paso = 0.066, color = '36,36,36', solido = false }) {
+export function Signo({ size = 200, paso = 0.066, color = '36,36,36', solido = false, conScroll = false }) {
   const ref = useRef(null);
   const quieto = useReducedMotion();
   const visible = useInView(ref);
@@ -38,7 +39,7 @@ export function Signo({ size = 200, paso = 0.066, color = '36,36,36', solido = f
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, size, size);
       ctx.translate(size / 2, size / 2);
-      const giro = t / (solido ? 1600 : 6500);
+      const giro = conScroll ? (t / 800) * 2 * Math.PI : t / (solido ? 1600 : 6500);
       if (solido) {
         ctx.fillStyle = `rgb(${color})`;
         ctx.rotate(giro);
@@ -65,9 +66,15 @@ export function Signo({ size = 200, paso = 0.066, color = '36,36,36', solido = f
     if (quieto) { dibujar(0); return undefined; }
     if (!visible) return undefined;
     let id;
+    if (conScroll) {
+      const seguir = () => { cancelAnimationFrame(id); id = requestAnimationFrame(() => dibujar(window.scrollY)); };
+      dibujar(window.scrollY);
+      window.addEventListener('scroll', seguir, { passive: true });
+      return () => { cancelAnimationFrame(id); window.removeEventListener('scroll', seguir); };
+    }
     const cuadro = (t) => { dibujar(t); id = requestAnimationFrame(cuadro); };
     id = requestAnimationFrame(cuadro);
     return () => cancelAnimationFrame(id);
-  }, [size, paso, color, solido, quieto, visible]);
+  }, [size, paso, color, solido, conScroll, quieto, visible]);
   return <canvas ref={ref} aria-hidden="true" style={{ width: size, height: size, display: 'block' }} />;
 }
