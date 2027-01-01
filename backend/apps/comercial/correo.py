@@ -9,6 +9,10 @@ from . import pdf
 
 def enviar(pedido, para, mensaje='', responder_a=None, titulo=None):
     """Manda el correo (lanza la excepción del servidor de correo si falla)."""
+    from apps.demo.acceso import es_demo
+    if es_demo(pedido.organization.owner):
+        from .operaciones import ErrorComercial
+        raise ErrorComercial('En el modo demo no se envían correos.')
     nombre = pdf.titulo_de(pedido)
     titulo = titulo or f'{nombre} {pedido.numero} · {pedido.organization.name}'
     mensaje = mensaje or (

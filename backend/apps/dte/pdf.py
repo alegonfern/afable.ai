@@ -9,16 +9,14 @@ import re
 from io import BytesIO
 
 import pdf417gen
-from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT
-from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Flowable, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from apps.comercial.pdf import LINEA, SUAVE, TINTA
 from apps.comercial.pdf_factura import MESES, ROJO, _rut
+from apps.documentos.estilo import AIRE, SUAVE, TINTA, Estilo
 
 from .nucleo import documento as d
 from .nucleo.xmlutil import SII, leer
@@ -97,10 +95,11 @@ class Timbre(Flowable):
         self.canv.drawImage(ImageReader(buf), 0, 0, self.width, self.height)
 
 
-def generar(emitido, cedible=False, oficina=None):
+def generar(emitido, cedible=False, oficina=None, estilo=None):
     """El PDF del DocumentoEmitido. `oficina` es la del SII que va bajo el recuadro ("S.I.I. -
     SANTIAGO CENTRO"); si no se indica, la de la configuración de la empresa (oficina_sii) y, si
-    tampoco está, la comuna del emisor."""
+    tampoco está, la comuna del emisor. `estilo` es el diseño de la empresa (apps/documentos): cambia
+    colores, letra y tablas, nunca el recuadro ni el timbre."""
     from .models import ConfiguracionDTE
     raiz = leer(emitido.xml.encode('iso-8859-1'))
     doc = raiz.find('.//s:Documento', namespaces={'s': SII})
@@ -111,17 +110,20 @@ def generar(emitido, cedible=False, oficina=None):
     cfg = ConfiguracionDTE.de(emitido.organization)
     fecha_res, numero_res = cfg.resolucion(emitido.ambiente)
 
+    es = estilo or Estilo.de(emitido.organization)
+    margen = 16 * mm
     buf = BytesIO()
-    pdf = SimpleDocTemplate(buf, pagesize=LETTER, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=14 * mm,
-                            bottomMargin=12 * mm, title=f'{NOMBRES.get(tipo, tipo)} N° {folio}',
+    pdf = SimpleDocTemplate(buf, pagesize=es.papel, leftMargin=margen - AIRE, rightMargin=margen - AIRE, topMargin=14 * mm,
+                            bottomMargin=es.margen_inferior(12 * mm, margen), title=f'{NOMBRES.get(tipo, tipo)} N° {folio}',
                             author=_t(enc, 's:Emisor/s:RznSoc'))
     base = getSampleStyleSheet()['Normal']
-    normal = ParagraphStyle('n', parent=base, fontName='Helvetica', fontSize=8.5, leading=11, textColor=TINTA)
+    normal = ParagraphStyle('n', parent=base, fontName=es.letra, fontSize=8.5, leading=11, textColor=TINTA)
     suave = ParagraphStyle('s', parent=normal, textColor=SUAVE, fontSize=8)
-    negrita = ParagraphStyle('b', parent=normal, fontName='Helvetica-Bold')
-    emisor_st = ParagraphStyle('e', parent=normal, fontName='Helvetica-Bold', fontSize=13, leading=16)
+    emisor_st = ParagraphStyle('e', parent=normal, fontName=es.negrita, fontSize=13, leading=16, textColor=es.acento)
     derecha = ParagraphStyle('d', parent=normal, alignment=TA_RIGHT)
-    derecha_b = ParagraphStyle('db', parent=derecha, fontName='Helvetica-Bold')
+    derecha_b = ParagraphStyle('db', parent=derecha, fontName=es.negrita)
+    rotulo = es.de_cabecera(suave)
+    rotulo_d = ParagraphStyle('cabd', parent=rotulo, alignment=TA_RIGHT)
     rojo = ParagraphStyle('r', parent=normal, fontName='Helvetica-Bold', fontSize=11, leading=15,
                           textColor=ROJO, alignment=TA_CENTER)
     centro = ParagraphStyle('c', parent=normal, fontSize=7, leading=9, alignment=TA_CENTER)
@@ -135,7 +137,10 @@ def generar(emitido, cedible=False, oficina=None):
     from apps.comercial.pdf import logo_de
     em = enc.find('s:Emisor', namespaces={'s': SII})
     logo = logo_de(emitido.organization)
-    emisor = ([logo, Spacer(1, 2 * mm)] if logo else []) + [p(_t(em, 's:RznSoc'), emisor_st), p(_t(em, 's:GiroEmis'), suave)]
+    emisor = ([logo, Spacer(1, 2 * mm)] if logo else []) + [p(_t(em, 's:RznSoc'), emisor_st)]
+    if es.encabezado:
+        emisor.append(p(es.encabezado, suave))
+    emisor.append(p(_t(em, 's:GiroEmis'), suave))
     casa = ', '.join(x for x in (_t(em, 's:DirOrigen'), _t(em, 's:CmnaOrigen'), _t(em, 's:CiudadOrigen')) if x)
     if casa:
         emisor.append(p(f'Casa matriz: {casa}', suave))
@@ -150,7 +155,7 @@ def generar(emitido, cedible=False, oficina=None):
                                   ('BOTTOMPADDING', (0, 0), (-1, -1), 3)]))
     oficina = (oficina or cfg.oficina_sii or _t(em, 's:CmnaOrigen') or 'Santiago').upper()
     cabecera = Table([[emisor, [recuadro, Spacer(1, 1.5 * mm), p(f'S.I.I. - {oficina}', centro_b)]]],
-                     colWidths=[108 * mm, 76 * mm])
+                     colWidths=es.anchos([108, 76], margen))
     cabecera.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'CENTER'),
                                   ('LEFTPADDING', (0, 0), (0, 0), 0)]))
 
@@ -176,9 +181,9 @@ def generar(emitido, cedible=False, oficina=None):
         fechas.append(fila('Forma de pago', FORMAS_PAGO.get(_t(iddoc, 's:FmaPago'), '')))
     if traslado:
         fechas.append(fila('Tipo de traslado', TRASLADOS.get(traslado, traslado)))
-    datos = Table([[Table(receptor, colWidths=[20 * mm, 86 * mm]), Table(fechas, colWidths=[26 * mm, 48 * mm])]],
-                  colWidths=[108 * mm, 76 * mm])
-    datos.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.6, TINTA), ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+    datos = Table([[Table(receptor, colWidths=[20 * mm, 86 * mm]), Table(fechas, colWidths=[29 * mm, 45 * mm])]],
+                  colWidths=es.anchos([108, 76], margen))
+    datos.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.6, es.principal), ('VALIGN', (0, 0), (-1, -1), 'TOP'),
                                ('TOPPADDING', (0, 0), (-1, -1), 4)]))
     cuerpo = [cabecera, Spacer(1, 5 * mm), datos]
 
@@ -196,18 +201,18 @@ def generar(emitido, cedible=False, oficina=None):
     # Referencias.
     refs = doc.findall('s:Referencia', namespaces={'s': SII})
     if refs:
-        filas = [[p('Referencia', suave), p('Folio', suave), p('Fecha', suave), p('Motivo', suave)]]
+        filas = [[p('Referencia', rotulo), p('Folio', rotulo), p('Fecha', rotulo), p('Motivo', rotulo)]]
         for r in refs:
             motivo = ' · '.join(x for x in (COD_REF.get(_t(r, 's:CodRef'), ''), _t(r, 's:RazonRef')) if x)
             filas.append([p(REFERENCIAS.get(_t(r, 's:TpoDocRef'), f'Documento {_t(r, "s:TpoDocRef")}')),
                           p(_t(r, 's:FolioRef')), p('-'.join(reversed(_t(r, 's:FchRef').split('-')))), p(motivo)])
-        tabla = Table(filas, colWidths=[46 * mm, 26 * mm, 24 * mm, 88 * mm])
-        tabla.setStyle(TableStyle([('LINEBELOW', (0, 0), (-1, 0), 0.6, TINTA), ('VALIGN', (0, 0), (-1, -1), 'TOP')]))
+        tabla = Table(filas, colWidths=es.anchos([46, 26, 24, 88], margen))
+        tabla.setStyle(TableStyle(es.tabla(len(filas), aire=3)))
         cuerpo += [Spacer(1, 4 * mm), tabla]
 
     # Detalle: el descuento va en monto (el % solo como dato adicional).
-    filas = [[p('Código', suave), p('Descripción', suave), p('Cantidad', suave), p('Precio unit.', suave),
-              p('Dscto.', suave), p('Valor', suave)]]
+    filas = [[p('Código', rotulo), p('Descripción', rotulo), p('Cantidad', rotulo_d), p('Precio unit.', rotulo_d),
+              p('Dscto.', rotulo_d), p('Valor', rotulo_d)]]
     for det in doc.findall('s:Detalle', namespaces={'s': SII}):
         nombre = [p(_t(det, 's:NmbItem'))]
         if _t(det, 's:DscItem'):
@@ -223,11 +228,8 @@ def generar(emitido, cedible=False, oficina=None):
         filas.append([p(_t(det, 's:CdgItem/s:VlrCodigo'), suave), nombre, p(cantidad, derecha),
                       p('$' + _num(_t(det, 's:PrcItem')) if _t(det, 's:PrcItem') else '', derecha),
                       p(dscto_txt, derecha), p(_pesos(_t(det, 's:MontoItem')), derecha)])
-    detalle = Table(filas, colWidths=[18 * mm, 76 * mm, 20 * mm, 24 * mm, 20 * mm, 26 * mm], repeatRows=1)
-    detalle.setStyle(TableStyle([
-        ('LINEBELOW', (0, 0), (-1, 0), 0.8, TINTA), ('LINEBELOW', (0, 1), (-1, -1), 0.4, LINEA),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('TOPPADDING', (0, 0), (-1, -1), 3), ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-    ]))
+    detalle = Table(filas, colWidths=es.anchos([18, 76, 20, 24, 20, 26], margen), repeatRows=1)
+    detalle.setStyle(TableStyle(es.tabla(len(filas), aire=3)))
     cuerpo += [Spacer(1, 5 * mm), detalle]
 
     # Descuentos y recargos globales.
@@ -248,9 +250,9 @@ def generar(emitido, cedible=False, oficina=None):
         filas.append([p('Monto exento', suave), p(_pesos(_t(tot, 's:MntExe')), derecha)])
     if tipo != d.FACTURA_EXENTA and _t(tot, 's:IVA'):
         filas.append([p(f'I.V.A. {_num(_t(tot, "s:TasaIVA"))}%', suave), p(_pesos(_t(tot, 's:IVA')), derecha)])
-    filas.append([p('Total', negrita), p(_pesos(_t(tot, 's:MntTotal')), derecha_b)])
+    filas.append([p('Total', es.de_total(normal)), p(_pesos(_t(tot, 's:MntTotal')), es.de_total(derecha))])
     totales = Table(filas, colWidths=[36 * mm, 36 * mm])
-    totales.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.6, TINTA), ('LINEABOVE', (0, -1), (-1, -1), 0.6, TINTA)]))
+    totales.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.6, es.principal)] + es.totales()))
 
     # Timbre: abajo a la izquierda, con sus leyendas.
     numero = 0 if emitido.ambiente == CERTIFICACION else (numero_res or 0)
@@ -268,24 +270,15 @@ def generar(emitido, cedible=False, oficina=None):
         leyenda = 'CEDIBLE CON SU FACTURA' if tipo == d.GUIA else 'CEDIBLE'
         derecha_pie += [Spacer(1, 4 * mm), acuse, Spacer(1, 2 * mm),
                         p(leyenda, ParagraphStyle('ced', parent=derecha_b, fontSize=12, leading=14))]
-    pie = Table([[timbre, derecha_pie]], colWidths=[100 * mm, 84 * mm])
+    pie = Table([[timbre, derecha_pie]], colWidths=es.anchos([100, 84], margen))
     pie.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
-                             ('LEFTPADDING', (0, 0), (0, 0), 6 * mm)]))
+                             ('LEFTPADDING', (0, 0), (0, 0), 6 * mm), ('RIGHTPADDING', (1, 0), (1, 0), 0)]))
     # El timbre y los totales van juntos y enteros: si no caben, pasan a la página siguiente.
     final = [Spacer(1, 8 * mm), pie]
     if emitido.ambiente == CERTIFICACION:
         final += [Spacer(1, 3 * mm), p('Documento del ambiente de certificación del SII: sin validez tributaria.', suave)]
     cuerpo.append(KeepTogether(final))
 
-    titulo = f'{NOMBRES.get(tipo, tipo)} N° {folio}'
-
-    def siguientes(canvas, documento):
-        # Desde la segunda página: de qué documento es y qué página, arriba a la derecha.
-        canvas.saveState()
-        canvas.setFont('Helvetica', 7.5)
-        canvas.setFillColor(SUAVE)
-        canvas.drawRightString(LETTER[0] - 16 * mm, LETTER[1] - 9 * mm, f'{titulo} · página {documento.page}')
-        canvas.restoreState()
-
-    pdf.build(cuerpo, onLaterPages=siguientes)
+    pagina = es.pagina(margen, f'{NOMBRES.get(tipo, tipo)} N° {folio}')
+    pdf.build(cuerpo, onFirstPage=pagina, onLaterPages=pagina)
     return buf.getvalue()

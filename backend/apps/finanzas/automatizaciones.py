@@ -296,9 +296,11 @@ def ejecutar(auto, forzar=False, ahora=None):
 
 def correr_pendientes(ahora=None):
     """Lo llama el proceso de automatizaciones en cada vuelta: corre las que les tocó."""
+    from apps.demo.acceso import DOMINIO          # las empresas del modo demo no corren solas
     ahora = ahora or timezone.now()
     corridas = 0
-    for auto in AutomatizacionModulo.objects.filter(activa=True).select_related('organization'):
+    for auto in AutomatizacionModulo.objects.filter(activa=True).exclude(
+            organization__owner__email__endswith=DOMINIO).select_related('organization'):
         if auto.clave not in FUNCIONES:
             continue
         if auto.proxima_ejecucion is None:

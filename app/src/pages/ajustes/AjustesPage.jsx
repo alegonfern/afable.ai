@@ -3,7 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Box, Button, Divider, ListItemIcon, Menu, MenuItem, Typography, useMediaQuery } from '@mui/material';
 import {
   ArrowLeft, ArrowRight, Boxes, Briefcase, Building2, Calculator, Check, ChevronLeft, ChevronRight, ChevronsUpDown,
-  CreditCard, FileText, Lock, PackageOpen, Plug, Plus, ShoppingCart, SlidersHorizontal, User, Users, Wallet,
+  CreditCard, FileText, Lock, PackageOpen, Plug, Plus, Printer, ShoppingCart, SlidersHorizontal, User, Users, Wallet,
 } from 'lucide-react';
 import { MarcaWorkspace } from '../../components/SelectorWorkspace';
 import { useWorkspace } from '../../context/WorkspaceContext';
@@ -17,6 +17,7 @@ import FacturacionElectronica from '../dte/FacturacionElectronica';
 import { useDteDisponible } from '../dte/useDte';
 import Conectores from './Conectores';
 import { Perfil, Preferencias, Seguridad } from './Cuenta';
+import Documentos from './Documentos';
 import General from './General';
 import { Cargando, Pagina, Tarjeta } from './piezas';
 
@@ -25,7 +26,7 @@ import { Cargando, Pagina, Tarjeta } from './piezas';
  * lugar de la barra de Afable y "Volver a Afable" arriba. Todo trabaja sobre la EMPRESA ACTIVA,
  * que se elige (o se crea) en el selector de arriba del menú.
  *
- *   Empresa    /app/ajustes/general | equipo | facturacion-electronica | conectores | plan
+ *   Empresa    /app/ajustes/general | equipo | documentos | facturacion-electronica | conectores | plan
  *   Módulos    /app/ajustes/modulos/<módulo>   (el ⚙ de cada módulo lleva aquí)
  *   Mi cuenta  /app/ajustes/perfil | preferencias | seguridad | empresas
  *
@@ -57,6 +58,7 @@ function useMenu(dte) {
     { grupo: 'Empresa', items: [
       { clave: 'general', label: 'General', icono: Building2 },
       { clave: 'equipo', label: 'Equipo', icono: Users },
+      { clave: 'documentos', label: 'Documentos', icono: Printer },
       ...(dte ? [{ clave: 'facturacion-electronica', label: 'Facturación electrónica', icono: FileText }] : []),
       { clave: 'conectores', label: 'Conectores', icono: Plug },
       { clave: 'plan', label: 'Plan y pagos', icono: CreditCard },
@@ -227,6 +229,7 @@ function Contenido({ clave, onNueva, dte }) {
   if (clave.startsWith('modulos/')) return <ConfigModulo key={`${slug}-${clave}`} modulo={clave.split('/')[1]} />;
   switch (clave) {
     case 'general': return <General key={slug} />;
+    case 'documentos': return <Documentos key={slug} />;
     case 'equipo':
       return <Pagina key={slug} titulo="Equipo" descripcion={`Quiénes trabajan en ${workspace.name} y con qué rol. Lo que puede hacer cada rol está en General.`}>
         <PersonasPage embebido />

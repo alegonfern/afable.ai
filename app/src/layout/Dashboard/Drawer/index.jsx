@@ -415,15 +415,6 @@ export default function Drawer({ open, handleDrawerToggle }) {
             </Box>
           </Tooltip>
         )}
-        {/* La cuenta, junto a la lupa (30-12-2026). El menú se pliega con el botón del encabezado. */}
-        {open && (
-          <Tooltip title="Su cuenta" arrow>
-            <Box component="button" aria-label="Su cuenta" onClick={(e) => { e.stopPropagation(); setUserMenuAnchor(e.currentTarget); }}
-              sx={{ ml: MOSTRAR_BUSCADOR ? 0.5 : 'auto', p: 0, border: 'none', background: 'transparent', cursor: 'pointer', display: 'flex', borderRadius: '50%', flexShrink: 0 }}>
-              <Avatar src={currentUser?.avatar_url} sx={{ width: 26, height: 26, fontSize: '0.65rem', bgcolor: 'var(--af-acento)' }}>{userInitials}</Avatar>
-            </Box>
-          </Tooltip>
-        )}
       </Box>
 
       {!open && (
@@ -793,13 +784,19 @@ export default function Drawer({ open, handleDrawerToggle }) {
 
       </Box>
 
-      {/* ── Bottom: user ── solo con el menú plegado; abierto, la cuenta va arriba. */}
-      {!open && (
-        <Box component="button" aria-label="Su cuenta" onClick={(e) => setUserMenuAnchor(e.currentTarget)}
-          sx={{ display: 'flex', mx: 'auto', my: 1.25, p: 0, border: 'none', background: 'transparent', cursor: 'pointer', borderRadius: '50%', flexShrink: 0 }}>
-          <Avatar src={currentUser?.avatar_url} sx={{ width: 26, height: 26, fontSize: '0.65rem', bgcolor: 'var(--af-acento)' }}>{userInitials}</Avatar>
-        </Box>
-      )}
+      {/* ── Bottom: user ── abajo a la izquierda, con el menú abierto o plegado. */}
+      <Box component="button" aria-label="Su cuenta" onClick={(e) => setUserMenuAnchor(e.currentTarget)}
+        sx={{
+          display: 'flex', alignItems: 'center', gap: 1, justifyContent: open ? 'flex-start' : 'center',
+          mx: open ? 1 : 0.5, my: 1, px: open ? 1.1 : 0, py: 0.75, minWidth: 0, flexShrink: 0,
+          border: 'none', background: 'transparent', borderRadius: '12px', cursor: 'pointer', fontFamily: 'inherit',
+          '&:hover': { bgcolor: bgHover }, transition: 'background-color .15s',
+        }}>
+        <Avatar src={currentUser?.avatar_url} sx={{ width: 26, height: 26, fontSize: '0.65rem', bgcolor: 'var(--af-acento)', flexShrink: 0 }}>{userInitials}</Avatar>
+        {open && (
+          <Typography noWrap sx={{ fontSize: '0.8rem', color: textMuted, minWidth: 0 }}>{currentUser?.email || ''}</Typography>
+        )}
+      </Box>
 
       {/* Compartir una conversación = moverla a una Sesión: deja el historial privado
           y pasa a verla el equipo de esa Sesión. */}
@@ -817,8 +814,8 @@ export default function Drawer({ open, handleDrawerToggle }) {
         anchorEl={userMenuAnchor}
         open={Boolean(userMenuAnchor)}
         onClose={() => setUserMenuAnchor(null)}
-        transformOrigin={{ horizontal: 'left', vertical: open ? 'top' : 'bottom' }}
-        anchorOrigin={{ horizontal: 'left', vertical: open ? 'bottom' : 'top' }}
+        transformOrigin={{ horizontal: 'left', vertical: 'bottom' }}
+        anchorOrigin={{ horizontal: 'left', vertical: 'top' }}
         PaperProps={{
           sx: {
             minWidth: 200,

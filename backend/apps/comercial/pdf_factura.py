@@ -10,13 +10,14 @@ from io import BytesIO
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT
-from reportlab.lib.pagesizes import LETTER
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Flowable, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from apps.documentos.estilo import AIRE, SUAVE, TINTA, Estilo
+
 from .operaciones import formato
-from .pdf import LINEA, SUAVE, TINTA, _cant
+from .pdf import _cant
 
 ROJO = colors.HexColor('#c8102e')
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre',
@@ -57,7 +58,7 @@ class Timbre(Flowable):
 
 def _marca_de_agua(canvas, doc):
     canvas.saveState()
-    ancho, alto = LETTER
+    ancho, alto = doc.pagesize
     canvas.setFillColor(ROJO)
     canvas.rect(0, alto - 9 * mm, ancho, 9 * mm, stroke=0, fill=1)
     canvas.setFillColor(colors.white)
@@ -71,25 +72,28 @@ def _marca_de_agua(canvas, doc):
     canvas.restoreState()
 
 
-def generar(documento):
+def generar(documento, estilo=None):
     org = documento.organization
+    es = estilo or Estilo.de(org)
+    margen = 16 * mm
     vinculo = documento.pedidos.select_related('pedido__contacto').first()
     pedido = vinculo.pedido if vinculo else None
     cliente = pedido.contacto if pedido else None
 
     buf = BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=LETTER, leftMargin=16 * mm, rightMargin=16 * mm,
-                            topMargin=18 * mm, bottomMargin=14 * mm,
+    doc = SimpleDocTemplate(buf, pagesize=es.papel, leftMargin=margen - AIRE, rightMargin=margen - AIRE,
+                            topMargin=18 * mm, bottomMargin=es.margen_inferior(14 * mm, margen),
                             title=f'Factura electrónica N° {documento.folio}', author=org.name)
     base = getSampleStyleSheet()['Normal']
-    normal = ParagraphStyle('n', parent=base, fontName='Helvetica', fontSize=8.5, leading=11.5, textColor=TINTA)
+    normal = ParagraphStyle('n', parent=base, fontName=es.letra, fontSize=8.5, leading=11.5, textColor=TINTA)
     suave = ParagraphStyle('s', parent=normal, textColor=SUAVE, fontSize=8)
-    negrita = ParagraphStyle('b', parent=normal, fontName='Helvetica-Bold')
-    emisor_st = ParagraphStyle('e', parent=normal, fontName='Helvetica-Bold', fontSize=13, leading=16)
+    emisor_st = ParagraphStyle('e', parent=normal, fontName=es.negrita, fontSize=13, leading=16, textColor=es.acento)
     derecha = ParagraphStyle('d', parent=normal, alignment=TA_RIGHT)
     rojo = ParagraphStyle('r', parent=normal, fontName='Helvetica-Bold', fontSize=11.5, leading=16,
                           textColor=ROJO, alignment=TA_CENTER)
     centro = ParagraphStyle('c', parent=suave, alignment=TA_CENTER)
+    rotulo = es.de_cabecera(suave)
+    rotulo_d = ParagraphStyle('cabd', parent=rotulo, alignment=TA_RIGHT)
 
     def p(texto, estilo=normal):
         return Paragraph(str(texto).replace('&', '&amp;').replace('<', '&lt;'), estilo)
@@ -100,7 +104,7 @@ def generar(documento):
     e = ConfiguracionComercial.de(org).emisor
     logo = logo_de(org)
     emisor = ([logo, Spacer(1, 2 * mm)] if logo else []) + [p(e['razon_social'], emisor_st)]
-    for linea in (e['giro'], e['direccion'], ', '.join(x for x in (e['comuna'], e['ciudad']) if x)):
+    for linea in (es.encabezado, e['giro'], e['direccion'], ', '.join(x for x in (e['comuna'], e['ciudad']) if x)):
         if linea:
             emisor.append(p(linea, suave))
     recuadro = Table([[p(f'R.U.T.: {_rut(org.rut) or "—"}', rojo)], [p('FACTURA ELECTRÓNICA', rojo)],
@@ -108,7 +112,7 @@ def generar(documento):
     recuadro.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 1.6, ROJO), ('TOPPADDING', (0, 0), (-1, -1), 3),
                                   ('BOTTOMPADDING', (0, 0), (-1, -1), 3)]))
     cabecera = Table([[emisor, [recuadro, Spacer(1, 2 * mm), p(f'S.I.I. - {(e["ciudad"] or "Santiago").upper()}', centro)]]],
-                     colWidths=[112 * mm, 72 * mm])
+                     colWidths=es.anchos([112, 72], margen))
     cabecera.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'CENTER')]))
 
     # Receptor.
@@ -124,12 +128,12 @@ def generar(documento):
               fila('Vencimiento', documento.fecha_vencimiento.strftime('%d-%m-%Y') if documento.fecha_vencimiento else ''),
               fila('Referencia', pedido.numero if pedido else '')]
     datos = Table([[Table(receptor, colWidths=[22 * mm, 88 * mm]), Table(fechas, colWidths=[28 * mm, 44 * mm])]],
-                  colWidths=[112 * mm, 72 * mm])
-    datos.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.6, TINTA), ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                  colWidths=es.anchos([112, 72], margen))
+    datos.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.6, es.principal), ('VALIGN', (0, 0), (-1, -1), 'TOP'),
                                ('TOPPADDING', (0, 0), (-1, -1), 4)]))
 
     # Detalle: las líneas del pedido si la factura lo cubre entero; si es parcial, una línea.
-    filas = [[p('Descripción', suave), p('Cantidad', suave), p('Precio unitario', suave), p('Valor', suave)]]
+    filas = [[p('Descripción', rotulo), p('Cantidad', rotulo_d), p('Precio unitario', rotulo_d), p('Valor', rotulo_d)]]
     lineas = list(pedido.lineas.all()) if pedido else []
     if lineas and pedido.moneda == 'CLP' and abs(pedido.base_clp - documento.monto_neto) <= 1:
         for l in lineas:
@@ -138,24 +142,24 @@ def generar(documento):
     else:
         filas.append([p(f'Facturación de {pedido.numero}' if pedido else 'Servicios'), p('1', derecha),
                       p(_pesos(documento.monto_neto), derecha), p(_pesos(documento.monto_neto), derecha)])
-    detalle = Table(filas, colWidths=[100 * mm, 24 * mm, 30 * mm, 30 * mm], repeatRows=1)
-    detalle.setStyle(TableStyle([
-        ('LINEBELOW', (0, 0), (-1, 0), 0.8, TINTA), ('LINEBELOW', (0, 1), (-1, -1), 0.4, LINEA),
-        ('VALIGN', (0, 0), (-1, -1), 'TOP'), ('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-    ]))
+    detalle = Table(filas, colWidths=es.anchos([100, 24, 30, 30], margen), repeatRows=1)
+    detalle.setStyle(TableStyle(es.tabla(len(filas), aire=4)))
 
     totales = Table([[p('Monto neto', suave), p(_pesos(documento.monto_neto), derecha)],
                      [p('I.V.A. 19%', suave), p(_pesos(documento.monto_iva), derecha)],
-                     [p('Total', negrita), p(_pesos(documento.monto_total), ParagraphStyle('t', parent=derecha, fontName='Helvetica-Bold'))]],
+                     [p('Total', es.de_total(normal)), p(_pesos(documento.monto_total), es.de_total(derecha))]],
                     colWidths=[34 * mm, 34 * mm])
-    totales.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.6, TINTA), ('LINEABOVE', (0, -1), (-1, -1), 0.6, TINTA)]))
+    totales.setStyle(TableStyle([('BOX', (0, 0), (-1, -1), 0.6, es.principal)] + es.totales()))
 
     semilla = f'{org.rut}|33|{documento.folio}|{documento.fecha}|{documento.rut}|{documento.monto_total}'
     timbre = [Timbre(semilla), Spacer(1, 1.5 * mm), p('Timbre Electrónico SII', centro),
               p(f'Res. 0 de {documento.fecha.year} · Verifique documento: www.sii.cl', centro)]
-    pie = Table([[timbre, totales]], colWidths=[112 * mm, 72 * mm])
-    pie.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'RIGHT')]))
+    pie = Table([[timbre, totales]], colWidths=es.anchos([112, 72], margen))
+    pie.setStyle(TableStyle([('VALIGN', (0, 0), (-1, -1), 'TOP'), ('ALIGN', (1, 0), (1, 0), 'RIGHT'),
+                             ('RIGHTPADDING', (1, 0), (1, 0), 0)]))
 
+    # La franja roja de prueba ocupa el lugar de las bandas del diseño.
+    pagina = es.pagina(margen, antes=_marca_de_agua, bandas=False)
     doc.build([cabecera, Spacer(1, 6 * mm), datos, Spacer(1, 6 * mm), detalle, Spacer(1, 8 * mm), pie],
-              onFirstPage=_marca_de_agua, onLaterPages=_marca_de_agua)
+              onFirstPage=pagina, onLaterPages=pagina)
     return buf.getvalue()

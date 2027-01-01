@@ -47,6 +47,7 @@ apiClient.interceptors.response.use(
 export const api = {
   // ── Auth ──
   login: (credentials) => apiClient.post('/auth/login/', credentials),
+  entrarDemo: () => apiClient.post('/auth/demo/'),
   register: (data) => apiClient.post('/auth/register/', data),
   requestPasswordReset: (data) => apiClient.post('/auth/password-reset-request/', data),
   resetPassword: (data) => apiClient.post('/auth/password-reset-confirm/', data),
@@ -217,6 +218,12 @@ export const api = {
   getTareasDelWorkspace: (workspace, params = {}) =>
     apiClient.get('/tareas/', { params: { workspace, ...params } }),
 
+  // El diseño de los documentos que imprime la empresa y sus ejemplos (imagen, o PDF con formato=pdf).
+  documentos: {
+    estilo: (slug) => apiClient.get(`/workspaces/${slug}/documentos/estilo/`),
+    guardarEstilo: (slug, data) => apiClient.patch(`/workspaces/${slug}/documentos/estilo/`, data),
+    ejemplo: (slug, params) => apiClient.get(`/workspaces/${slug}/documentos/ejemplo/`, { params, responseType: 'blob' }),
+  },
   updateWorkspace: (slug, data) =>
     apiClient.patch(`/workspaces/${slug}/`, data,
       data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined),
